@@ -14,7 +14,7 @@
 main.py                    # Entry point: setup_logging, lock, migrations, QApplication, apply_theme, MainWindow, excepthook - @rules/logging.md, @rules/errors.md
 config.py                  # Application constants - @rules/config.md
 requirements.txt           # Runtime dependencies (loose floors) - @rules/config.md
-requirements-dev.txt       # If tests enabled or pro tooling (pytest, ruff, mypy, pyinstaller) - @rules/config.md
+requirements-dev.txt       # Always: ruff, mypy (+ pytest, pytest-qt if tests; pyinstaller if packaging) - @rules/config.md
 pyproject.toml             # ruff / mypy / pytest configuration - @rules/config.md
 build.spec                 # If packaging (Phase 1) - @rules/config.md
 .gitignore                 # Repo hygiene (delivered last batch) - @rules/config.md
@@ -94,7 +94,7 @@ tests/                     # If tests enabled in Phase 1 — see @rules/tests.md
 | ----- | -------------------------------------------------------------------------------- |
 | 1     | `config.py` + `models/` (including `db.py` and `migrations.py` if DB)             |
 | 2     | `views/` + `controllers/`                                                         |
-| 3     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `pyproject.toml` + `.gitignore` + instructions |
+| 3     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
 
 **Medium / Large project (4 batches):**
 
@@ -103,7 +103,7 @@ tests/                     # If tests enabled in Phase 1 — see @rules/tests.md
 | 1     | `config.py` + `models/` (including `db.py` and `migrations.py` if DB)             |
 | 2     | `views/`                                                                          |
 | 3     | `controllers/`                                                                   |
-| 4     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `pyproject.toml` + `.gitignore` + instructions |
+| 4     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
 
 ### With tests (Phase 1 tests = Yes)
 
@@ -113,8 +113,8 @@ tests/                     # If tests enabled in Phase 1 — see @rules/tests.md
 | ----- | -------------------------------------------------------------------------------- |
 | 1     | `config.py` + `models/`                                                          |
 | 2     | `views/` + `controllers/`                                                         |
-| 3     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `pyproject.toml` + `.gitignore` + instructions |
-| 4     | `tests/` + `requirements-dev.txt` + pytest instructions                          |
+| 3     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
+| 4     | `tests/` + pytest instructions                                                   |
 
 **Medium / Large project (5 batches):**
 
@@ -123,8 +123,8 @@ tests/                     # If tests enabled in Phase 1 — see @rules/tests.md
 | 1     | `config.py` + `models/`                                                          |
 | 2     | `views/`                                                                          |
 | 3     | `controllers/`                                                                   |
-| 4     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `pyproject.toml` + `.gitignore` + instructions |
-| 5     | `tests/` + `requirements-dev.txt` + pytest instructions                          |
+| 4     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
+| 5     | `tests/` + pytest instructions                                                   |
 
 > **Salesforce CLI integration (if Phase 1 = Yes)** — no dedicated batch. `sf_cli.py` (runner + helpers) ships in **Batch 1** with `config.py` + `models/`; `org_manager_view.py` ships with the views batch; `org_manager_controller.py` ships with the controllers batch. It counts toward the size (`## CALIBRATION` in `CLAUDE.md`). See `@rules/sf-cli.md`.
 

@@ -11,7 +11,7 @@ When the environment allows it (Python + venv available), these commands are **m
 
 ```
 python -m venv .venv ; .venv\Scripts\activate    # Windows
-pip install -r requirements.txt                  # + requirements-dev.txt if tests/tooling
+pip install -r requirements.txt -r requirements-dev.txt   # dev file: ruff, mypy (+ pytest if tests)
 ruff check .                                      # lint — clean
 ruff format --check .                             # format — clean
 mypy .                                            # type-check (strict) — clean

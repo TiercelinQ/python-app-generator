@@ -176,7 +176,7 @@ Claude lit `docs/specs/04-architect.md` (priorité), sinon le README, sinon le c
 
 ```bash
 python -m venv .venv ; .venv\Scripts\activate
-pip install -r requirements.txt        # + requirements-dev.txt si tests/outillage
+pip install -r requirements.txt -r requirements-dev.txt   # ruff, mypy (+ pytest si tests)
 ruff check .                           # lint
 ruff format --check .                  # format
 mypy .                                 # type-check strict
@@ -246,9 +246,10 @@ mon-app/
 ├── utils/                         # helpers.py, styles.py, a11y.py, icons.py, logger.py
 └── resources/                     # styles_light.qss, styles_dark.qss, i18n/ (si activé)
 
+requirements-dev.txt               # ruff, mypy (+ pytest, pytest-qt si tests)
+
 # Si tests activés en Phase 1 :
 tests/                             # Miroir de la structure source
-requirements-dev.txt
 ```
 
 ### Versioning & changelog

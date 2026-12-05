@@ -187,7 +187,9 @@ Loose versions (`>=`), pinned to the minimum version validated in Phase 1. Icons
 
 ---
 
-## requirements-dev.txt — if tests enabled OR for pro use
+## requirements-dev.txt (always)
+
+Delivered in the last application batch: `ruff` and `mypy` always (the `verification.md §A` checks and the delivered `Stop` hook need them); the `pytest` lines only if tests are enabled in Phase 1; `pyinstaller` if packaging is enabled (table above).
 
 ```
 pytest>=8.0.0,<9.0.0
@@ -277,7 +279,7 @@ Summary — detail in `@rules/errors.md`.
 
 ## Windows packaging (.exe) — opt-in in Phase 1
 
-If packaging = Yes, a final mini-batch delivers `build.spec` + a `build.ps1` script. Tool: `pyinstaller>=6.15.0` (added to `requirements-dev.txt`).
+If packaging = Yes, the last application batch delivers `build.spec` + `scripts/build.ps1` (no extra batch). Tool: `pyinstaller>=6.15.0` (added to `requirements-dev.txt`).
 
 ```bash
 pyinstaller --onefile --windowed --name [AppName] main.py ^

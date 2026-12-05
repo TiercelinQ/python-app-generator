@@ -137,9 +137,10 @@ my_app/
 # Generated only if a database is selected in Phase 1:
 scripts/seed.py                    # Idempotent demo-data seed (run manually)
 
+requirements-dev.txt               # ruff, mypy (+ pytest, pytest-qt if tests)
+
 # Generated only if tests opted-in during Phase 1:
 tests/                             # Mirrors the source structure
-requirements-dev.txt               # pytest, pytest-qt
 ```
 
 ---
