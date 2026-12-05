@@ -78,7 +78,7 @@ Apply `@rules/verification.md` — both the executable commands (§A, blocking w
 
   ## Origin
 
-  Framework: python v2.2.0
+  Framework: python v2.3.0
 
   ## Business context
 

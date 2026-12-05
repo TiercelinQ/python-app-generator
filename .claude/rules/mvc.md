@@ -11,9 +11,35 @@
 ## Mandatory structure
 
 ```
+main.py                    # Entry point: setup_logging, lock, migrations, QApplication, apply_theme, MainWindow, excepthook - @rules/logging.md, @rules/errors.md
+config.py                  # Application constants - @rules/config.md
+requirements.txt           # Runtime dependencies (loose floors) - @rules/config.md
+requirements-dev.txt       # If tests enabled or pro tooling (pytest, ruff, mypy, pyinstaller) - @rules/config.md
+pyproject.toml             # ruff / mypy / pytest configuration - @rules/config.md
+build.spec                 # If packaging (Phase 1) - @rules/config.md
+.gitignore                 # Repo hygiene (delivered last batch) - @rules/config.md
+README.md
+docs/
+└── specs/                 # Generation specs (user's language): 01-scoping ... 04-architect
+
+resources/
+├── styles_light.qss       # Light sheet - @rules/qss.md
+├── styles_dark.qss        # Dark sheet - @rules/qss.md
+├── icon.ico               # If an icon is defined (Phase 1 or Phase 3 splash) - @rules/config.md
+├── icons/                 # Vendored Lucide SVGs, only the icons the app uses - design-system.md §10
+└── i18n/                  # If i18n: app_fr.ts / app_en.ts + compiled .qm - @rules/i18n.md
+
+scripts/
+├── seed.py                # If DB ≠ none - @rules/db.md
+├── i18n_update.ps1        # If i18n - @rules/i18n.md
+├── i18n_compile.ps1       # If i18n - @rules/i18n.md
+└── build.ps1              # If packaging - @rules/config.md
+
 models/
 ├── __init__.py
 ├── exceptions.py          # Named business exceptions (+ SfCliNotFoundError/SfCommandError if sf)
+├── db.py                  # Single DB access point (if DB = SQLite/PostgreSQL) - @rules/db.md
+├── migrations.py          # Versioned migrations (if DB = SQLite/PostgreSQL) - @rules/db.md
 ├── sf_cli.py              # sf runner + typed helpers (if Salesforce CLI) — @rules/sf-cli.md
 └── [entity]_model.py      # One file per entity
 
@@ -37,6 +63,8 @@ utils/
 ├── helpers.py             # Pure functions only — zero PySide6, zero business logic
 ├── styles.py              # apply_theme (Fusion + color scheme + QPalette + sheet), build_palette, load_stylesheet, icon_file - design-system.md §2, §10
 ├── a11y.py                # InertScope (Qt has no inert) - design-system.md §12
+├── logger.py              # Logging configuration, setup_logging() - @rules/logging.md
+├── resource_path.py       # PyInstaller sys._MEIPASS helper (if packaging) - @rules/config.md
 └── icons.py               # Lucide SVG → themed QIcon helper — design-system.md §10
 
 tests/                     # If tests enabled in Phase 1 — see @rules/tests.md
