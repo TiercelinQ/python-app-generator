@@ -23,7 +23,7 @@
 | v1.1    | 2026-06-12 | Dark mode tokens · semantic palette |
 | v1.0    | initial    | Typography, colors, spacing, components, states |
 
-> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1`. Only the mechanics differ (QSS and `config.py` instead of CSS custom properties). The Flutter version is not updated by v2.1. Per-file versions: QSS rules in `rules/qss.md`, accent derivation in `rules/config.md`, layout in `layout.md`.
+> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1`. Only the mechanics differ (QSS and `config.py` instead of CSS custom properties). The Flutter `design-system.md v2.1` shares the default-palette values but not the 2026-11-28 AA floor (§2). Per-file versions: QSS rules in `rules/qss.md`, accent derivation in `rules/config.md`, layout in `layout.md`.
 
 Every generated application references the active version in its `README.md`.
 
