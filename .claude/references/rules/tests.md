@@ -6,7 +6,7 @@ Conditional — enabled if Phase 1 tests = `Yes`.
 
 If enabled:
 - `tests/` folder mandatory in the architectural contract (Phase 4).
-- In the creation plan (`@rules/plan.md` § 5): `requirements-dev.txt` with pytest and pytest-qt in T1, then a tests sub-task in each feature task (the tests listed in its solution design entry).
+- In the creation plan (`@references/rules/plan.md` § 5): `requirements-dev.txt` with pytest and pytest-qt in T1, then a tests sub-task in each feature task (the tests listed in its solution design entry).
 - `requirements-dev.txt` mandatory.
 
 If disabled:
@@ -169,4 +169,4 @@ pytest --tb=short                   # Short traceback
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: each source module has its matching test file (Phase 4 mapping); `pytest` exit code 0; `requirements-dev.txt` present.
+Detailed in `@references/rules/verification.md`. Key points: each source module has its matching test file (Phase 4 mapping); `pytest` exit code 0; `requirements-dev.txt` present.

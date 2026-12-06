@@ -1,6 +1,6 @@
 # PEP 8 and PEP 257 - official standards
 
-> Entries taken from PEP 8 (style guide) and PEP 257 (docstring conventions). Cited by plan sub-tasks (`@rules/plan.md` § 4) as `standards/pep8-pep257.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: PEP 8 itself says a project-specific guide takes precedence for that project. When an entry says `Rule:`, apply the rule section. Version and check date: `standards/INDEX.md`.
+> Entries taken from PEP 8 (style guide) and PEP 257 (docstring conventions). Cited by plan sub-tasks (`@references/rules/plan.md` § 4) as `standards/pep8-pep257.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: PEP 8 itself says a project-specific guide takes precedence for that project. When an entry says `Rule:`, apply the rule section. Version and check date: `standards/INDEX.md`.
 
 ### PEP-01 - Four spaces per indentation level
 
@@ -22,7 +22,7 @@ Group imports in this order, with a blank line between groups: standard library,
 
 - Source: https://peps.python.org/pep-0008/#imports
 - [vérif 2026-12-06]
-- Rule: `@rules/config.md` § pyproject.toml (ruff `I` rules)
+- Rule: `@references/rules/config.md` § pyproject.toml (ruff `I` rules)
 
 ### PEP-04 - Absolute imports, no wildcard
 
@@ -37,7 +37,7 @@ Modules have short, all-lowercase names.
 
 - Source: https://peps.python.org/pep-0008/#package-and-module-names
 - [vérif 2026-12-06]
-- Rule: `@rules/mvc.md` § Mandatory structure
+- Rule: `@references/rules/mvc.md` § Mandatory structure
 
 ### PEP-06 - Class names
 
@@ -59,7 +59,7 @@ Constants are written in capital letters with underscores separating words.
 
 - Source: https://peps.python.org/pep-0008/#constants
 - [vérif 2026-12-06]
-- Rule: `@rules/config.md` § config.py
+- Rule: `@references/rules/config.md` § config.py
 
 ### PEP-09 - Leading underscore for non-public names
 

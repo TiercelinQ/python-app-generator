@@ -18,7 +18,7 @@ A structured prompt system that generates complete, production-ready PySide6 des
 4. **Architect** - full file tree, QSS token table, source→test mapping, solution design (app-wide + one entry per feature) - locked before any code is written - then the creation plan, validated
 5. **Development** - the plan executed task by task, to the letter, by the `python-executor` agent (Sonnet), seed script if a DB is used, tests written with each feature if opted-in
 
-Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `05-solution-design`); the contract and the solution design are the source of truth. Every plan (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` (`.claude/rules/plan.md`).
+Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `05-solution-design`); the contract and the solution design are the source of truth. Every plan (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` (`.claude/references/rules/plan.md`).
 
 **Maintenance commands**: `/python-add-feature` (add a feature, contract-compliant — explicit contract-diff validation before writing), `/python-trace-feature` (trace behavior), `/python-fix-issue` (root-cause debugging with a decision tree), `/python-refactor-code` (validated, behavior-preserving), `/python-migrate-design` (convert a v1.x app to design system v2.1), `/python-release` (cut a SemVer release from the accumulated changelog), `/python-run-tests` (executable verification). Plus `/python-load-project` and `/python-generate-readme` to load/document existing apps.
 
@@ -148,7 +148,7 @@ tests/                             # Mirrors the source structure
 
 ## Versioning & changelog
 
-Every generated app carries a SemVer version and a changelog at `docs/release/CHANGELOG.md` (Keep a Changelog format, written in English). Maintenance skills (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulate entries under `## [Unreleased]`; `/python-release` freezes them into a dated version block and bumps the version source (`config.py` `APP_VERSION`, single source, no mirror). The version is never bumped silently. See `rules/versioning.md`.
+Every generated app carries a SemVer version and a changelog at `docs/release/CHANGELOG.md` (Keep a Changelog format, written in English). Maintenance skills (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulate entries under `## [Unreleased]`; `/python-release` freezes them into a dated version block and bumps the version source (`config.py` `APP_VERSION`, single source, no mirror). The version is never bumped silently. See `references/rules/versioning.md`.
 
 ---
 
@@ -168,7 +168,7 @@ All generated apps share the same visual system, defined in `.claude/design-syst
 
 ## Security
 
-`.claude/rules/security.md` is non-negotiable, applied to 100% of generated apps: every input validated in the models, 100% parameterized SQL, secrets only in the OS keyring (`keyring`, never plain text), user paths resolved and confined (no traversal), no `shell=True` / `eval` / `exec` on untrusted input. `/python-fix-issue` and `/python-add-feature` always route through it.
+`.claude/references/rules/security.md` is non-negotiable, applied to 100% of generated apps: every input validated in the models, 100% parameterized SQL, secrets only in the OS keyring (`keyring`, never plain text), user paths resolved and confined (no traversal), no `shell=True` / `eval` / `exec` on untrusted input. `/python-fix-issue` and `/python-add-feature` always route through it.
 
 ---
 
@@ -177,7 +177,7 @@ All generated apps share the same visual system, defined in `.claude/design-syst
 - [GUIDE.md](GUIDE.md) - full usage guide (FR)
 - `.claude/design-system.md` (v2.1) - visual token reference + changelog
 - `.claude/layout.md` (v4.2) - layout companion (pattern catalog + proposed default composition) + 6 toast positions
-- `.claude/rules/` - domain rules:
+- `.claude/references/rules/` - domain rules:
   - `mvc.md` · `qss.md` · `errors.md` · `config.md` · `security.md`
   - `plan.md` - plans in `docs/plans/`: naming, work-order format, ticking, stop conditions, resume
   - `tests.md` · `logging.md` · `i18n.md` · `db.md` · `sf-cli.md` (opt-in) · `splash.md` (opt-in) · `versioning.md`

@@ -9,16 +9,16 @@ APP_VERSION: str = "1.0.0"
 
 # Database (if applicable)
 DB_PATH: str = "data/app_name.db"
-DB_SCHEMA_VERSION: int = 1                    # see @rules/db.md
+DB_SCHEMA_VERSION: int = 1                    # see @references/rules/db.md
 
 # Preferences (if applicable) — file at the project root
 PREFERENCES_FILE: str = "preferences.json"
 
-# Internationalization (if enabled) — see @rules/i18n.md
+# Internationalization (if enabled) — see @references/rules/i18n.md
 DEFAULT_LOCALE: str = "fr"
 SUPPORTED_LOCALES: list[str] = ["fr", "en"]
 
-# Logging — see @rules/logging.md
+# Logging — see @references/rules/logging.md
 LOG_DIR: str = "logs"                         # or %APPDATA%/[AppName]/logs for packaging
 LOG_LEVEL: str = "INFO"
 LOG_MAX_BYTES: int = 1_000_000                # 1 MB per file
@@ -27,11 +27,11 @@ LOG_BACKUP_COUNT: int = 5
 # Toast position — see `layout.md`
 TOAST_POSITION: str = "top-right"
 
-# Salesforce CLI (if enabled in Phase 1) — see @rules/sf-cli.md
-SF_CLI_PATH: str = ""                          # empty = resolve "sf" from PATH (shutil.which); set = absolute path (e.g. sf.exe)
+# Salesforce CLI (if enabled in Phase 1) — see @references/rules/sf-cli.md
+SF_CLI_PATH: str = ""                          # empty = resolve "sf" from PATH (shutil.which); set = absolute path (e.g. sf.cmd)
 SF_CLI_TIMEOUT: int = 60                        # seconds per sf invocation
 
-# Splash (if enabled in Phase 3) — painted programmatically, not QSS-stylable (documented exception, like ICON_COLORS). See @rules/splash.md
+# Splash (if enabled in Phase 3) — painted programmatically, not QSS-stylable (documented exception, like ICON_COLORS). See @references/rules/splash.md
 SPLASH_MIN_DURATION_MS: int = 1200             # minimum on-screen time before dismissal
 SPLASH_COLORS: dict = {
     "light": {"bg": "#FFFFFF", "text": "#0F181E"},   # bg / text (derived light neutrals)
@@ -44,7 +44,7 @@ ANIM_SLOW_MS: int = 240                        # drawer slide, signature underli
 ANIMATIONS_ENABLED: bool = True                # reduced motion: set at startup from animations_enabled() (utils/helpers.py); False → animations snap (design-system §6, §12)
 
 # Accent stops — derived from the palette accent (primary-600 AFTER the AA darkening, see below). Neutrals
-# (bg/text/border) live in the QSS sheets, not here. See @rules/config.md "Deriving the full palette".
+# (bg/text/border) live in the QSS sheets, not here. See @references/rules/config.md "Deriving the full palette".
 PRIMARY_50:  str = "#EDF3F8"   # light selection bg
 PRIMARY_400: str = "#91B6D4"   # dark foreground accent (active text/border/ring/underline/icon)
 PRIMARY_600: str = "#3D729E"   # AA-darkened accent: light foreground, primary button fill (both themes)
@@ -106,7 +106,7 @@ Any constant reused in more than one file goes into `config.py`.
 
 In Phase 1 the user picks a **named palette** or enters a **custom palette**: the accent is mandatory (→ `primary-600`), the four other roles are optional overrides (fond principal → `bg`, fond secondaire → `bg-subtle`, texte → `text`, détails → `border`). Everything else derives from them (computed in Phase 1 by `scripts/derive-palette.py`, `/python-p1-scoping` §2): accent stops, `text-on-primary`, accent-tinted neutrals and surface ladder, per-project semantic colors, `disabled-*`. The resolved hex goes into `styles_light.qss` / `styles_dark.qss` and `config.py`. Role→token mapping, HSL tinting targets, override mix rules, and semantic anchors: `design-system.md §2`. Explicit overrides win over the tinted targets. The WCAG AA check (`design-system.md §12`) reports any failure without blocking.
 
-> The neutral and semantic tokens (`bg`, `bg-subtle`, `bg-muted`, `bg-elevated`, `bg-panel`, `text*`, `border*`, `*-50/600/700/800`, `danger-fill`, `disabled-*`, `overlay`) live **in the QSS sheets**, not in `config.py`; only the accent stops, `ICON_COLORS` (+ `ICON_STROKE`/sizes and the `ANIM_*` constants), `NATIVE_PALETTE`, and — if the splash screen is on (Phase 3) — `SPLASH_COLORS` live in `config.py`. `NATIVE_PALETTE` carries the same neutral values as the sheets for the roles QSS cannot reach; keep it in sync with them. `SPLASH_COLORS` mirrors the `bg`/`text` neutrals per theme because a `QSplashScreen` is painted programmatically and cannot be styled via QSS (`@rules/splash.md`); keep it in sync with the sheets. The derivation populates both.
+> The neutral and semantic tokens (`bg`, `bg-subtle`, `bg-muted`, `bg-elevated`, `bg-panel`, `text*`, `border*`, `*-50/600/700/800`, `danger-fill`, `disabled-*`, `overlay`) live **in the QSS sheets**, not in `config.py`; only the accent stops, `ICON_COLORS` (+ `ICON_STROKE`/sizes and the `ANIM_*` constants), `NATIVE_PALETTE`, and — if the splash screen is on (Phase 3) — `SPLASH_COLORS` live in `config.py`. `NATIVE_PALETTE` carries the same neutral values as the sheets for the roles QSS cannot reach; keep it in sync with them. `SPLASH_COLORS` mirrors the `bg`/`text` neutrals per theme because a `QSplashScreen` is painted programmatically and cannot be styled via QSS (`@references/rules/splash.md`); keep it in sync with the sheets. The derivation populates both.
 >
 > The default palette (Steel Blue) and every named/custom palette share **one chromatic accent ramp** across both themes: the same `PRIMARY_*` values drive light and dark, only the usage flips (`primary-600` for the button fill and light foreground; `primary-400` for the dark foreground; `primary-50`/`900` for light/dark selection). The surfaces are **accent-tinted** in both themes (HSL targets, `design-system.md §2`) and form a four-level ladder (canvas / chrome / panel / floating) — the achromatic-grey default is retired.
 
@@ -159,7 +159,7 @@ Enabled if Phase 1 preferences = Yes. Stored in `preferences.json` at the **proj
 | drawer state       | closed            |
 | language (if i18n) | fr                |
 
-Read/write via `utils/helpers.py` (pure functions, see `@rules/mvc.md`).
+Read/write via `utils/helpers.py` (pure functions, see `@references/rules/mvc.md`).
 
 ---
 
@@ -179,8 +179,8 @@ Loose versions (`>=`), pinned to the minimum version validated in Phase 1. Icons
 | DB = PostgreSQL                      | `psycopg[binary]>=3.2.0`                |
 | DB = JSON or CSV                     | none                                    |
 | i18n = Yes                           | none (PySide6.QtCore.QTranslator native)  |
-| Salesforce CLI = Yes                 | none (`subprocess` + `shutil` stdlib — @rules/sf-cli.md) |
-| Secrets to store (validated Phase 1) | `keyring>=25.0` (@rules/security.md §3) |
+| Salesforce CLI = Yes                 | none (`subprocess` + `shutil` stdlib — @references/rules/sf-cli.md) |
+| Secrets to store (validated Phase 1) | `keyring>=25.0` (@references/rules/security.md §3) |
 | Packaging = Yes                      | `pyinstaller>=6.15.0` (requirements-dev.txt) |
 
 > **Version maintenance**: these versions reflect the state validated at the time of writing and **age quickly** — treat every version number above as *indicative*, not authoritative. Before pinning, re-confirm each floor against PyPI (`pip index versions <pkg>`) and **verify the pinned floor is an actually released version** (a `>=X.0` floor for a not-yet-released major would make `pip install` fail). The loose-version rule and the structure stay; the numbers are refreshed per project in Phase 1.
@@ -189,7 +189,7 @@ Loose versions (`>=`), pinned to the minimum version validated in Phase 1. Icons
 
 ## requirements-dev.txt (always)
 
-Delivered by plan task T1 (`@rules/plan.md` § 5): `ruff` and `mypy` always (the `verification.md §A` checks and the delivered `Stop` hook need them); the `pytest` lines only if tests are enabled in Phase 1; `pyinstaller` if packaging is enabled (table above).
+Delivered by plan task T1 (`@references/rules/plan.md` § 5): `ruff` and `mypy` always (the `verification.md §A` checks and the delivered `Stop` hook need them); the `pytest` lines only if tests are enabled in Phase 1; `pyinstaller` if packaging is enabled (table above).
 
 ```
 pytest>=8.0.0,<9.0.0
@@ -206,13 +206,13 @@ Local install:
 pip install -r requirements.txt -r requirements-dev.txt
 ```
 
-See `@rules/tests.md` for the test structure.
+See `@references/rules/tests.md` for the test structure.
 
 ---
 
 ## pyproject.toml — tooling configuration
 
-Delivered by plan task T1 (`@rules/plan.md` § 5):
+Delivered by plan task T1 (`@references/rules/plan.md` § 5):
 
 ```toml
 [tool.ruff]
@@ -247,7 +247,7 @@ pytest                    # tests
 
 ## Internationalization (if enabled)
 
-Summary — full detail in `@rules/i18n.md`.
+Summary — full detail in `@references/rules/i18n.md`.
 
 - All visible strings go through `self.tr("text")` in the Views.
 - Files in `resources/i18n/`: `app_fr.ts` and `app_en.ts`, compiled to `.qm`.
@@ -259,7 +259,7 @@ Summary — full detail in `@rules/i18n.md`.
 
 ## Logging
 
-Summary — full detail in `@rules/logging.md`.
+Summary — full detail in `@references/rules/logging.md`.
 
 - `logging` module (stdlib) + `RotatingFileHandler`.
 - File `logs/[AppName].log`, rotation at 1 MB × 5 backups.
@@ -270,7 +270,7 @@ Summary — full detail in `@rules/logging.md`.
 
 ## Uncaught error handling
 
-Summary — detail in `@rules/errors.md`.
+Summary — detail in `@references/rules/errors.md`.
 
 - `sys.excepthook` installed in `main.py`: logs the exception then shows a danger toast.
 - No trace to stdout/stderr in `--windowed` mode (PyInstaller).
@@ -299,11 +299,11 @@ Details:
 - Window (taskbar): `app.setWindowIcon(QIcon(helpers.resource_path("resources/icon.ico")))` in `main.py`.
 - Executable: `--icon resources/icon.ico` in `build.spec` (if packaging, Phase 1).
 - If the user provides no icon in Phase 1: OS default icon, noted in the generated README.
-- **Splash icon (if the splash screen is on, Phase 3)**: the splash reuses this `resources/icon.ico`. If no icon was set in Phase 1 and the user provides a splash icon path in Phase 3, save it as `resources/icon.ico` — it then serves the window/taskbar and packaging too. No icon at all → text-only splash. See `@rules/splash.md`.
+- **Splash icon (if the splash screen is on, Phase 3)**: the splash reuses this `resources/icon.ico`. If no icon was set in Phase 1 and the user provides a splash icon path in Phase 3, save it as `resources/icon.ico` — it then serves the window/taskbar and packaging too. No icon at all → text-only splash. See `@references/rules/splash.md`.
 
 ## `.gitignore`
 
-Delivered at the project root by plan task T1 (`@rules/plan.md` § 5). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Python build additions on top:
+Delivered at the project root by plan task T1 (`@references/rules/plan.md` § 5). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Python build additions on top:
 
 ```gitignore
 # --- Python: bytecode, build, env ------------------------------------------
@@ -343,10 +343,10 @@ desktop.ini
 ```
 
 - **Build outputs are anchored** (`/dist/`, `/build/`) — the leading slash confines each pattern to the repo root, so a nested `build/` or `dist/` folder deeper in the tree is not swept by accident. `build.spec` (packaging) is a file, not the `build/` directory: the trailing-slash pattern leaves it tracked.
-- **App runtime data is anchored to the root** (`/data/`, `/logs/`, `/preferences.json`) — in dev the SQLite DB (`config.DB_PATH = "data/…"`), the rotating logs (`config.LOG_DIR = "logs"`), and `preferences.json` are written at the project root (`@rules/security.md §4`, `@rules/db.md`, `@rules/logging.md`); in `.exe` packaging mode they move to `%APPDATA%/[AppName]/` and are not produced at the root at all. Never commit user data (DB/prefs/logs may hold PII).
+- **App runtime data is anchored to the root** (`/data/`, `/logs/`, `/preferences.json`) — in dev the SQLite DB (`config.DB_PATH = "data/…"`), the rotating logs (`config.LOG_DIR = "logs"`), and `preferences.json` are written at the project root (`@references/rules/security.md §4`, `@references/rules/db.md`, `@references/rules/logging.md`); in `.exe` packaging mode they move to `%APPDATA%/[AppName]/` and are not produced at the root at all. Never commit user data (DB/prefs/logs may hold PII).
 - **Never ignored** (delivered assets): `docs/release/CHANGELOG.md` (the negated pattern above), `.claude/settings.json`, the generated root `CLAUDE.md`, `tests/`, and `scripts/` (`seed.py` / `build.ps1` / the i18n scripts must ship).
 - Verify the template with `git add -A` + `git status`, **not** only `git check-ignore` — the negation rules make `check-ignore` misleading.
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: every constant reused in more than one file lives in `config.py`; the only colors there are the accent stops, `ICON_COLORS` and — if the splash is on — `SPLASH_COLORS` (the neutrals stay in the QSS sheets, and the derived values must match them); `requirements.txt` / `requirements-dev.txt` list only Phase 1-validated dependencies, with floors re-confirmed against PyPI as actually released versions; `pyproject.toml` delivered with the ruff / mypy / pytest configuration; `build.spec` + `scripts/build.ps1` delivered and `build.spec` committed only when packaging is enabled (Phase 1).
+Detailed in `@references/rules/verification.md`. Key points: every constant reused in more than one file lives in `config.py`; the only colors there are the accent stops, `ICON_COLORS` and — if the splash is on — `SPLASH_COLORS` (the neutrals stay in the QSS sheets, and the derived values must match them); `requirements.txt` / `requirements-dev.txt` list only Phase 1-validated dependencies, with floors re-confirmed against PyPI as actually released versions; `pyproject.toml` delivered with the ruff / mypy / pytest configuration; `build.spec` + `scripts/build.ps1` delivered and `build.spec` committed only when packaging is enabled (Phase 1).

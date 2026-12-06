@@ -1,6 +1,6 @@
 # Typing and mypy strict - official standards
 
-> Entries taken from the official `typing` documentation (docs.python.org) and the mypy documentation. Cited by plan sub-tasks (`@rules/plan.md` § 4) as `standards/typing.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
+> Entries taken from the official `typing` documentation (docs.python.org) and the mypy documentation. Cited by plan sub-tasks (`@references/rules/plan.md` § 4) as `standards/typing.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section, the entry only gives its official origin. Version and check date: `standards/INDEX.md`.
 
 ### TYP-01 - `Any` turns checking off
 
@@ -8,7 +8,7 @@
 
 - Source: https://docs.python.org/3/library/typing.html#the-any-type
 - [vérif 2026-12-06]
-- Rule: `@rules/verification.md` § B (item 4)
+- Rule: `@references/rules/verification.md` § B (item 4)
 
 ### TYP-02 - Annotate every function
 
@@ -51,7 +51,7 @@ Subclass `typing.Protocol` to describe an interface by its methods (structural s
 
 - Source: https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-strict
 - [vérif 2026-12-06]
-- Rule: `@rules/config.md` § pyproject.toml
+- Rule: `@references/rules/config.md` § pyproject.toml
 
 ### TYP-08 - Keep optional checking on
 

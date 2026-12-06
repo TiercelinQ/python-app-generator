@@ -1,8 +1,8 @@
 # Salesforce CLI integration rules — Python/PySide6 app
 
-> Conditional — only when Phase 1 "Salesforce CLI" = `Yes`. When enabled, the default scaffold is **runner + typed helpers + a starter Org Manager** (`@rules/mvc.md`). Targets the **`sf` v2 CLI** only. The app never handles OAuth tokens — `sf` owns the auth flow and the OS keychain.
+> Conditional — only when Phase 1 "Salesforce CLI" = `Yes`. When enabled, the default scaffold is **runner + typed helpers + a starter Org Manager** (`@references/rules/mvc.md`). Targets the **`sf` v2 CLI** only. The app never handles OAuth tokens — `sf` owns the auth flow and the OS keychain.
 
-The runner is a Model (`models/sf_cli.py`) — strict MVC: the View (Org Manager) emits signals, the Controller calls the runner and intercepts its exceptions, surfacing them via `show_toast` (`@rules/errors.md`).
+The runner is a Model (`models/sf_cli.py`) — strict MVC: the View (Org Manager) emits signals, the Controller calls the runner and intercepts its exceptions, surfacing them via `show_toast` (`@references/rules/errors.md`).
 
 ## Command catalog (source of truth for sf commands/flags)
 
@@ -18,9 +18,9 @@ This rule is the **hub** that routes every sf-aware skill to the command catalog
 The app shells out to the user's `sf` binary with `--json` and parses the envelope. Everything the integration needs (orgs, auth, SOQL, Tooling API, metadata, Apex) is an `sf` subcommand — no third-party Salesforce Python SDK dependency (no `simple-salesforce`).
 
 - `sf` is a **runtime prerequisite**; if absent → a clear `danger` toast (the runner raises `SfCliNotFoundError`). The official Salesforce tooling is a documented optional recommendation in the README only — never a hard dependency.
-- **Resolve `sf` cross-OS via `config.SF_CLI_PATH` + `shutil.which` (no `shell=True`).** Empty `SF_CLI_PATH` → resolve the bare command `sf` from PATH; set → use the configured path. `shutil.which` returns the full resolved path (it honors `PATHEXT` on Windows, so it picks `sf.exe` when present).
-- **Windows shim caveat (explicit compromise)** — Python has no `cross-spawn` equivalent. A `sf` installed via `npm i -g @salesforce/cli` is a `sf.cmd` shim, and `subprocess.run([... ], shell=False)` cannot launch a `.cmd`/`.bat` directly (`CreateProcess` raises `OSError [WinError 193]`). The **standalone `sf` installer ships a real `sf.exe`** and avoids this entirely — recommend it in the README. The runner catches the `OSError` and raises `SfCliNotFoundError` with an actionable message rather than branching to `shell=True` (which `@rules/security.md §5` forbids) or `cmd /c`.
-- **Install (documented in the README, not imposed)**: the official `sf` installer for the user's OS bundles its own Node; `npm install -g @salesforce/cli` also works (but produces the `.cmd` shim on Windows — see above). The app only needs `sf` reachable (PATH or `SF_CLI_PATH`).
+- **Resolve `sf` cross-OS via `config.SF_CLI_PATH` + `shutil.which` (no `shell=True`).** Empty `SF_CLI_PATH` → resolve the bare command `sf` from PATH; set → use the configured path. `shutil.which` returns the full resolved path (it honors `PATHEXT` on Windows, so `sf` resolves to `sf.cmd` or another listed extension).
+- **Windows `.cmd` shim - escaped like `cross-spawn`**: on Windows `sf` is usually a `sf.cmd` shim (always with `npm i -g @salesforce/cli`). `subprocess.run([...], shell=False)` does launch a `.cmd` given its full path, but Windows runs it through `cmd.exe`, which reads `%`, `^`, `&`, `|`, `<`, `>` and `"` inside the arguments: an alias or a SOQL value could expand a variable or inject a command. So when the resolved binary ends in `.cmd` or `.bat`, the runner builds the `cmd.exe /d /s /c "..."` line itself, each argument quoted then caret-escaped **twice** (the shim forwards `%*` to node, so `cmd.exe` parses the line twice), and passes that line to `subprocess.run` with `shell=False`. Same method as `cross-spawn` on the Node stacks. Any other binary keeps the argument list. Never `shell=True` (`@references/rules/security.md §5`).
+- **Install (documented in the README, not imposed)**: the official `sf` installer for the user's OS bundles its own Node; `npm install -g @salesforce/cli` also works. Both are supported, the `.cmd` shim included (see above). The app only needs `sf` reachable (PATH or `SF_CLI_PATH`).
 
 ## Runner — `models/sf_cli.py`
 
@@ -29,6 +29,8 @@ The app shells out to the user's `sf` binary with `--json` and parses the envelo
 
 import json
 import logging
+import os
+import re
 import shutil
 import subprocess
 from typing import Any
@@ -37,6 +39,31 @@ import config
 from models.exceptions import SfCliNotFoundError, SfCommandError
 
 logger = logging.getLogger(__name__)
+
+# cmd.exe metacharacters, each escaped with "^" (same set as cross-spawn).
+_CMD_META = re.compile(r'([()\][%!^"`<>&|;, *?])')
+
+
+def _quote_for_cmd(arg: str) -> str:
+    """Quote one argument for a .cmd/.bat shim run through cmd.exe.
+
+    MSVCRT quoting first, then every metacharacter caret-escaped twice: cmd.exe
+    parses the line once, and the sf.cmd shim parses it again when it forwards %*.
+    """
+    arg = re.sub(r'(\\*)"', r'\1\1\\"', arg)
+    arg = re.sub(r"(\\*)$", r"\1\1", arg)
+    quoted = _CMD_META.sub(r"^\1", f'"{arg}"')
+    return _CMD_META.sub(r"^\1", quoted)
+
+
+def _command(bin_path: str, args: list[str]) -> str | list[str]:
+    """Argument list for an executable; explicit cmd.exe line for a .cmd/.bat shim."""
+    if not bin_path.lower().endswith((".cmd", ".bat")):
+        return [bin_path, *args]
+    line = " ".join(
+        [_CMD_META.sub(r"^\1", os.path.normpath(bin_path)), *map(_quote_for_cmd, args)]
+    )
+    return f'{os.environ.get("COMSPEC", "cmd.exe")} /d /s /c "{line}"'
 
 
 class SfCli:
@@ -51,27 +78,25 @@ class SfCli:
         resolved = shutil.which(self._configured or "sf")
         if resolved is None:
             raise SfCliNotFoundError(
-                "Salesforce CLI (sf) introuvable. Installez le CLI (installeur "
-                "standalone recommandé : fournit sf.exe) ou renseignez SF_CLI_PATH."
+                "Salesforce CLI (sf) introuvable. Installez le CLI ou renseignez SF_CLI_PATH."
             )
         return resolved
 
     def run(self, args: list[str]) -> Any:
         """Run `sf <args> --json`. args is a LIST — never a shell string (security)."""
-        cmd = [self._resolve_bin(), *args, "--json"]
+        cmd = _command(self._resolve_bin(), [*args, "--json"])
         try:
             proc = subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
                 timeout=config.SF_CLI_TIMEOUT,
-                shell=False,  # NON-NEGOTIABLE — @rules/security.md §5
+                shell=False,  # NON-NEGOTIABLE — @references/rules/security.md §5
             )
-        except OSError as e:  # FileNotFoundError, WinError 193 (.cmd shim not launchable)
+        except OSError as e:  # binary removed or not executable since its resolution
             raise SfCliNotFoundError(
-                "Salesforce CLI (sf) introuvable ou non exécutable. Sur Windows, "
-                "préférez l'installeur standalone (sf.exe) : un shim sf.cmd issu de "
-                "`npm i -g` n'est pas lançable directement."
+                "Salesforce CLI (sf) introuvable ou non exécutable. Vérifiez "
+                "l'installation du CLI ou SF_CLI_PATH."
             ) from e
         except subprocess.TimeoutExpired as e:
             raise SfCommandError("Commande sf expirée.") from e
@@ -86,10 +111,10 @@ class SfCli:
         return parsed.get("result")
 ```
 
-- `subprocess.run([bin, *args, "--json"], shell=False)` — argument list, no shell. User values (alias, SOQL) are **separate list elements**, never spliced into a string. This is the command-injection guard (`@rules/security.md §5`).
-- The runner **raises named exceptions** (not a `Result` object) — the idiomatic Python/MVC pattern: the controller catches `SfCliNotFoundError` / `SfCommandError` and calls `view.show_toast("danger", ...)` (`@rules/errors.md`). Uncaught ones reach `sys.excepthook` → danger toast.
+- `subprocess.run([bin, *args, "--json"], shell=False)`: argument list, no shell. User values (alias, SOQL) are **separate list elements**, never spliced into a string. This is the command-injection guard (`@references/rules/security.md §5`). For a `.cmd`/`.bat` shim, `_command` turns the same list into an explicit `cmd.exe` line with every argument escaped, so the guard holds through `cmd.exe` too; `shell=False` stays.
+- The runner **raises named exceptions** (not a `Result` object) — the idiomatic Python/MVC pattern: the controller catches `SfCliNotFoundError` / `SfCommandError` and calls `view.show_toast("danger", ...)` (`@references/rules/errors.md`). Uncaught ones reach `sys.excepthook` → danger toast.
 - Parse **defensively**: `sf` field names vary across CLI versions. Read the `status`/`result` envelope, guard missing fields with `.get(...)`, and verify the actual shape at generation time against the installed `sf`.
-- Never log `proc.stdout`/`stderr` raw if a command can echo a secret — log the summary, not the payload (`@rules/logging.md`).
+- Never log `proc.stdout`/`stderr` raw if a command can echo a secret — log the summary, not the payload (`@references/rules/logging.md`).
 
 ## Typed helpers (on top of the runner)
 
@@ -114,11 +139,11 @@ run_apex(self, file: str, org=None) -> dict            # sf apex run --file <fil
 
 - The app **drives** `sf org login/logout` and `sf config set target-org`; it never reads, writes, or stores a token. `sf` performs the OAuth web flow and stores tokens in its own keychain.
 - "Reconnect on expired token" = re-run `sf org login web` for that alias (`connected_status == "RefreshTokenAuthError"`).
-- The app may persist a **non-secret** alias in `preferences.json`; never a token. If a real secret ever has to be stored, use `keyring` (`@rules/security.md §3`) — never plain text.
+- The app may persist a **non-secret** alias in `preferences.json`; never a token. If a real secret ever has to be stored, use `keyring` (`@references/rules/security.md §3`) — never plain text.
 
 ## Starter Org Manager (default scaffold)
 
-One entity = `model + view + controller` (`@rules/mvc.md`). The Org Manager is that entity for the `sf` integration:
+One entity = `model + view + controller` (`@references/rules/mvc.md`). The Org Manager is that entity for the `sf` integration:
 
 - **Model** (`models/sf_cli.py`): the runner + typed helpers above.
 - **View** (`views/org_manager_view.py`): a `QTreeView`/`QTreeWidget` listing orgs from `list_orgs()`, connected vs disconnected state and the default org marked, with buttons add / remove / reconnect / set-default / refresh. PySide6 only, no business logic; `objectName` set, styling via QSS. **State icons** are Lucide via `utils/icons.py` (`circle-check` colored `success` for connected, `circle-x` colored `danger` for expired/disconnected) — colors from `config.ICON_COLORS`, the documented QSS exception.
@@ -130,11 +155,11 @@ One entity = `model + view + controller` (`@rules/mvc.md`). The Org Manager is t
 - **Do not** call `sf` outside `models/sf_cli.py` (no `subprocess` in a view/controller) or invent a command/flag not in `sf-cli-reference/`.
 - **Do not** read, store, or log an org token — `sf` owns tokens; the app stores at most a non-secret alias.
 - **Do not** add a third-party Salesforce SDK (`simple-salesforce`…) for the v1 use cases — the CLI covers them.
-- **Do not** return a raw exception from a controller to a view — intercept it and `show_toast` (`@rules/errors.md`).
-- **Do not** branch to `shell=True` or `cmd /c` to launch a `.cmd` shim — recommend the standalone `sf.exe` and raise a clear `SfCliNotFoundError`.
+- **Do not** return a raw exception from a controller to a view — intercept it and `show_toast` (`@references/rules/errors.md`).
+- **Do not** launch a `.cmd` shim with `shell=True` or a hand-built `cmd /c` string - only through `_command`, which escapes every argument for `cmd.exe` (twice, see Principle).
 - **Do not** assume exact `sf --json` field names — parse defensively (`.get`) and verify against the installed CLI.
 - **Do not** target `sfdx` (legacy) — `sf` v2 only.
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points (if sf enabled): all `sf` calls go through `models/sf_cli.py` via `subprocess.run` with an args list (no `shell=True`, no view/controller spawn); `sf` resolved from PATH or `config.SF_CLI_PATH` via `shutil.which`; not found / not launchable → `SfCliNotFoundError` → danger toast; no token stored/logged; `SfCliNotFoundError` + `SfCommandError` defined in `models/exceptions.py`; Org Manager controller validates input + refreshes the view; README documents the cross-OS `sf` prerequisite (standalone installer recommended) + `SF_CLI_PATH`.
+Detailed in `@references/rules/verification.md`. Key points (if sf enabled): all `sf` calls go through `models/sf_cli.py` via `subprocess.run` with an args list (no `shell=True`, no view/controller spawn); `sf` resolved from PATH or `config.SF_CLI_PATH` via `shutil.which`; not found / not launchable → `SfCliNotFoundError` → danger toast; no token stored/logged; `SfCliNotFoundError` + `SfCommandError` defined in `models/exceptions.py`; Org Manager controller validates input + refreshes the view; a `.cmd`/`.bat` binary launched only through `_command` (escaped `cmd.exe` line, `shell=False`); README documents the cross-OS `sf` prerequisite (official installer or npm) + `SF_CLI_PATH`.

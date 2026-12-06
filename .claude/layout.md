@@ -426,7 +426,7 @@ Default values below.
 
 ### Data table (`QTableView#data_table`)
 
-- Model: `QStandardItemModel` (or a project model) behind a `QSortFilterProxyModel` with `sortRole = Qt.UserRole`; each item stores its typed value in `UserRole`, so numbers sort as numbers ("2" before "10").
+- Model: `QStandardItemModel` (or a project model) behind a `QSortFilterProxyModel` with `sortRole = Qt.UserRole`; each item stores its typed value in `UserRole`, so numbers sort as numbers ("2" before "10"). Model, proxy and sorting are wired once by `make_sortable` (`views/base.py`, `@references/rules/mvc.md`); a view never re-implements sorting.
 - Body on `bg` (N0). When the table sits on a panel (N2), frame it with a 1px `border`; never place the body on `bg-subtle`.
 - Header: `bg-subtle` bg, `semibold` `sm` (14px), `text-subtle`, left-aligned text.
 - Header bottom border: 2px `border-strong`.
@@ -561,7 +561,7 @@ Component-level contracts:
 ## 10. PERSISTED PREFERENCES
 
 `preferences.json` file at the project root (gitignored).
-In `.exe` packaging mode: `%APPDATA%/[AppName]/preferences.json` (see `@rules/config.md`).
+In `.exe` packaging mode: `%APPDATA%/[AppName]/preferences.json` (see `@references/rules/config.md`).
 
 | Preference         | Default value |
 | ------------------ | ------------- |
@@ -643,7 +643,7 @@ Horizontal navigation embedded in the topbar, the composition proposed by defaul
 
 **When to recommend**: 2-5 top-level views of comparable weight, flat hierarchy, no sub-navigation.
 
-**Implementation notes**: `objectName` anchors `central`, `topbar`, `nav_tabs`, `main_content`, `statusbar` (§1). Views stacked in a `QStackedWidget` driven by the `QTabBar` current index. `setDrawBase(False)` on the tab bar and `app.setStyle("Fusion")` stay mandatory (`@rules/qss.md`). The selected indicator is the `SlidingUnderline` widget (`views/sliding_underline.py`, `design-system.md §8`), repositioned on tab change (animated) and on resize (snap).
+**Implementation notes**: `objectName` anchors `central`, `topbar`, `nav_tabs`, `main_content`, `statusbar` (§1). Views stacked in a `QStackedWidget` driven by the `QTabBar` current index. `setDrawBase(False)` on the tab bar and `app.setStyle("Fusion")` stay mandatory (`@references/rules/qss.md`). The selected indicator is the `SlidingUnderline` widget (`views/sliding_underline.py`, `design-system.md §8`), repositioned on tab change (animated) and on resize (snap).
 
 **Interactions**: toasts (§5), drawer (§6), statusbar (§7), and modals (§8) unchanged. Master-detail (P4) may be used inside a tab.
 
@@ -778,6 +778,6 @@ List panel + detail panel, for one dominant entity browsed and inspected item by
 
 **When to recommend**: a dominant entity listed and inspected/edited one at a time (records, orgs, files); the user needs the list and the detail visible together; it replaces the table → dialog round trip.
 
-**Implementation notes**: a `QSplitter` (or a fixed-width list in a `QHBoxLayout`) holding `master_list` (`MasterList(FittedList)`, `QListWidget#master_list`, one row widget per item: title `field-label`, description `muted`) and `detail_pane` (`QFrame#detail_pane`, `bg`). Mount flush (§4). The view emits the selection signal (`currentRowChanged`); the controller loads the detail and calls back into the view (`@rules/mvc.md`: no business logic in the view). The detail pane shows an explicit empty state when nothing is selected. Item actions live in the detail header, list-level actions in the list header.
+**Implementation notes**: a `QSplitter` (or a fixed-width list in a `QHBoxLayout`) holding `master_list` (`MasterList(FittedList)`, `QListWidget#master_list`, one row widget per item: title `field-label`, description `muted`) and `detail_pane` (`QFrame#detail_pane`, `bg`). Mount flush (§4). The view emits the selection signal (`currentRowChanged`); the controller loads the detail and calls back into the view (`@references/rules/mvc.md`: no business logic in the view). The detail pane shows an explicit empty state when nothing is selected. Item actions live in the detail header, list-level actions in the list header.
 
 **Interactions**: composes inside the content area of P1, P2, or P3. Toasts (§5) and modals (§8) unchanged: a destructive confirmation stays a styled `QDialog` (§8), never a `QMessageBox`. The right drawer (§6) is usually redundant with the detail pane: pick one.

@@ -25,7 +25,7 @@ A short report in the user's language stating what passed, with command output a
 
 ## Steps
 
-1. **Apply `@rules/verification.md §A`** in order:
+1. **Apply `@references/rules/verification.md §A`** in order. Run the lint, format, type-check and test commands with `node "${CLAUDE_SKILL_DIR}/../../scripts/run-verification.mjs" <project-root>` (add `--venv <dir>` when the venv is not `<project-root>/.venv`): it runs them with the venv interpreter, stops at the first failure and prints a command / status / duration table, then the first diagnostic lines of the failing command (exit 0 all green, 1 a command failed). The venv creation, the install and the smoke launch stay manual. If Node is not available or the script exits 4, run the commands by hand:
 
    ```
    python -m venv .venv ; .venv\Scripts\activate
@@ -37,16 +37,16 @@ A short report in the user's language stating what passed, with command output a
    python main.py                         # smoke launch (manual — no startup crash)
    ```
 
-   - If the Salesforce CLI integration is on, the static read-through (`@rules/verification.md §B`) confirms every `sf` call goes through `models/sf_cli.py` via `subprocess.run` (args list, no `shell=True`). Tests never spawn the real `sf` — `subprocess.run` is mocked (`@rules/tests.md`).
+   - If the Salesforce CLI integration is on, the static read-through (`@references/rules/verification.md §B`) confirms every `sf` call goes through `models/sf_cli.py` via `subprocess.run` (args list, no `shell=True`). Tests never spawn the real `sf` — `subprocess.run` is mocked (`@references/rules/tests.md`).
 
 2. **Capture output**. A non-zero exit or any reported error is a failure — quote the relevant lines.
 3. **Report** (in the user's language): which commands passed, with proof. On failure: name the command, the `file:line`, and hand off to `/python-fix-issue` for the root cause (do not patch here unless the user asks).
-4. If the **Python/venv environment is not available**: say so plainly, do the static read-through (`@rules/verification.md §B`), and list the exact commands the user must run themselves. Never claim a clean type-check you could not execute.
+4. If the **Python/venv environment is not available**: say so plainly, do the static read-through (`@references/rules/verification.md §B`), and list the exact commands the user must run themselves. Never claim a clean type-check you could not execute.
 
 ## Test creation policy
 
 - **Do not create a test suite if the project has none** (Phase 1 tests = No). The default verification is ruff + mypy + smoke launch.
-- If the user **explicitly asks** to add tests: follow `@rules/tests.md` (pytest + pytest-qt, source-mirroring structure, mocked-controller pattern, qtbot smoke views). Confirm scope, then add `requirements-dev.txt` if missing.
+- If the user **explicitly asks** to add tests: follow `@references/rules/tests.md` (pytest + pytest-qt, source-mirroring structure, mocked-controller pattern, qtbot smoke views). Confirm scope, then add `requirements-dev.txt` if missing.
 
 ## Anti-patterns — what NOT to do
 
@@ -58,4 +58,4 @@ A short report in the user's language stating what passed, with command output a
 ## When the user asks something adjacent
 
 - **"Make the tests pass"** → if a test fails, the root cause is in code or the test; classify with `/python-fix-issue`. Do not edit a test to assert the wrong behavior.
-- **"Add coverage"** → explicit test creation; confirm scope, then write tests per `@rules/tests.md`.
+- **"Add coverage"** → explicit test creation; confirm scope, then write tests per `@references/rules/tests.md`.

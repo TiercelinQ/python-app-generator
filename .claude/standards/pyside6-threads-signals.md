@@ -1,6 +1,6 @@
 # Qt threads, QObjects and signals - official standards
 
-> Entries taken from the official Qt 6 documentation on threads and QObjects (doc.qt.io; the C++ pages, which the Qt for Python documentation links to for this topic, apply to PySide6 classes of the same name). Cited by plan sub-tasks (`@rules/plan.md` § 4) as `standards/pyside6-threads-signals.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section. Version and check date: `standards/INDEX.md`.
+> Entries taken from the official Qt 6 documentation on threads and QObjects (doc.qt.io; the C++ pages, which the Qt for Python documentation links to for this topic, apply to PySide6 classes of the same name). Cited by plan sub-tasks (`@references/rules/plan.md` § 4) as `standards/pyside6-threads-signals.md` § `<ID>`; read the cited entry only, never the whole file. The rules win: when an entry says `Rule:`, apply the rule section. Version and check date: `standards/INDEX.md`.
 
 ### QT-01 - Widgets only in the main thread
 
@@ -8,7 +8,7 @@ GUI classes (`QWidget` and its subclasses) can only be used from the main thread
 
 - Source: https://doc.qt.io/qt-6/threads-qobject.html#qobject-reentrancy
 - [vérif 2026-12-06]
-- Rule: `@rules/mvc.md` § Separation of responsibilities
+- Rule: `@references/rules/mvc.md` § Separation of responsibilities
 
 ### QT-02 - Long work in a worker thread
 

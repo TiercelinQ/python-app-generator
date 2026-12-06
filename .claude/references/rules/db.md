@@ -153,7 +153,7 @@ run_migrations()   # avant création de la MainWindow
 
 ## Seed data (if DB ≠ none)
 
-Delivered by the seed task of the creation plan (`@rules/plan.md` § 5, after the feature tasks) as a standalone script `scripts/seed.py`:
+Delivered by the seed task of the creation plan (`@references/rules/plan.md` § 5, after the feature tasks) as a standalone script `scripts/seed.py`:
 - Single responsibility: populate the DB with a coherent demo dataset via the business models (`models/`), never raw SQL outside `models/db.py`.
 - Idempotent: check the target tables are empty before inserting; re-running must not duplicate rows.
 - FK integrity: insert parents before children, reuse the returned ids.
@@ -172,4 +172,4 @@ Delivered by the seed task of the creation plan (`@rules/plan.md` § 5, after th
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points (if DB ≠ none): `models/db.py` present with the `get_connection` context manager; `models/migrations.py` present and called in `main.py` before the MainWindow; `config.DB_SCHEMA_VERSION` consistent with `max(MIGRATIONS.keys())`; no `connect` outside `models/db.py`; all SQL parameters via prepared params (`?` / `%s`), never concatenation.
+Detailed in `@references/rules/verification.md`. Key points (if DB ≠ none): `models/db.py` present with the `get_connection` context manager; `models/migrations.py` present and called in `main.py` before the MainWindow; `config.DB_SCHEMA_VERSION` consistent with `max(MIGRATIONS.keys())`; no `connect` outside `models/db.py`; all SQL parameters via prepared params (`?` / `%s`), never concatenation.

@@ -4,6 +4,18 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.2.0] - 2026-12-06
+### Added
+- `make_sortable` in `views/base.py` (`references/rules/mvc.md`): the single sort implementation of every data table (`layout.md` §8), proxy sorting on `UserRole`, unsorted at start, actions column excluded. `python-p4-architect` records the sort type of each column and cites `layout.md` §8 in `Apply`; `verification.md` §B.6 checks it.
+- `standards/stdlib-sqlite-subprocess.md`: STD-08 (launching a `.cmd` file with `subprocess`).
+
+### Changed
+- Rules moved from `.claude/rules/` to `.claude/references/rules/`: Claude Code loads `.claude/rules/` at session start, so the rules are now read on demand as `CLAUDE.md` states. Every reference is rewritten `@references/rules/<file>.md`; the `python-executor` agent reads a rule cited by its former path in an older plan from the new folder.
+- `python-run-tests` (`run-verification.mjs`), `python-release` (`bump-release.mjs`, read-only then apply), `python-p5-development`, `python-add-feature` and `python-fix-issue` (`static-checks.mjs` before the §B read-through; `search-sf-catalog.mjs` in `python-add-feature`) call the `.claude/scripts/`, with the manual procedure as fallback when Node is absent or a script exits 4. `verification.md` §B names the points `static-checks.mjs` covers. Tried on fixtures, not on a generated app.
+
+### Fixed
+- `sf` runner (`references/rules/sf-cli.md`): the npm `sf.cmd` shim is launched through `cmd.exe` with its arguments escaped like `cross-spawn` (double escaping for `.cmd`/`.bat`), `shell=False` kept; `sf.exe` is no longer recommended. `security.md` §5, `errors.md`, `config.md`, `python-fix-issue` and `python-generate-readme` aligned.
+
 ## [3.1.0] - 2026-12-06
 ### Added
 - `.claude/standards/`: catalog of official standards, `INDEX.md` plus `pep8-pep257.md` (PEP-01 to PEP-11), `typing.md` (TYP-01 to TYP-08, typing and mypy strict), `pyside6-threads-signals.md` (QT-01 to QT-10) and `stdlib-sqlite-subprocess.md` (STD-01 to STD-07). Each entry quotes its official source page and a check date; the rules win, and an entry already covered by a rule points to it.

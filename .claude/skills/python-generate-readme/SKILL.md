@@ -28,7 +28,7 @@ Use the native Claude Code tools (no shell — Windows-compatible):
    - Read `config.py`, `requirements.txt`, `main.py` (ignore if absent).
    - Detect `tests/` via `Glob` `tests/**/*.py`; read `requirements-dev.txt` if present.
    - When specs and code disagree, the code is what shipped — describe the code and note the divergence.
-2. Generate `README.md` at the root via `Write`. Write the README in English (public-facing document) — see `@rules/readme.md`:
+2. Generate `README.md` at the root via `Write`. Write the README in English (public-facing document) — see `@references/rules/readme.md`:
 
 ```markdown
 # [NOM_APP] — v[VERSION]
@@ -63,7 +63,7 @@ Use the native Claude Code tools (no shell — Windows-compatible):
 
 ## Prerequisites
 
-<!-- Only if models/sf_cli.py is present: the `sf` v2 CLI must be installed and on the PATH (or set `SF_CLI_PATH` in config.py). The standalone installer ships a real `sf.exe` and avoids the Windows npm `.cmd` shim limitation. The Salesforce DX tooling is an optional recommendation, not required. -->
+<!-- Only if models/sf_cli.py is present: the `sf` v2 CLI must be installed and on the PATH (or set `SF_CLI_PATH` in config.py). The official installer and `npm install -g @salesforce/cli` both work. The Salesforce DX tooling is an optional recommendation, not required. -->
 
 ## Installation
 

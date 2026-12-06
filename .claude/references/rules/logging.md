@@ -129,4 +129,4 @@ logger.info("Démarrage application")
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: `utils/logger.py` present and conforming; `setup_logging()` called on the first line of `main.py` (before any business import); no `print(` in `models/`, `views/`, `controllers/`, `utils/`; every non-re-raising `except` calls `logger.exception(...)`.
+Detailed in `@references/rules/verification.md`. Key points: `utils/logger.py` present and conforming; `setup_logging()` called on the first line of `main.py` (before any business import); no `print(` in `models/`, `views/`, `controllers/`, `utils/`; every non-re-raising `except` calls `logger.exception(...)`.

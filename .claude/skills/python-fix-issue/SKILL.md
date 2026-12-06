@@ -13,7 +13,7 @@ Debugger - find the root cause and design the clean fix, never paper over it; th
 
 ## Goal
 
-Resolve the failure so the relevant `@rules/verification.md` checks pass, with the minimum correct change.
+Resolve the failure so the relevant `@references/rules/verification.md` checks pass, with the minimum correct change.
 
 ## Deliverable
 
@@ -46,9 +46,9 @@ Read the actual error before touching code. Classify, then act in this order:
 
 ### 3b. Salesforce CLI failure (if the integration is on)
 
-- `SfCliNotFoundError` → `sf` not found or not launchable. On Windows, a `sf.cmd` shim (`npm i -g`) is not launchable by `subprocess` shell=False — point to the standalone `sf.exe` installer or set `SF_CLI_PATH`.
+- `SfCliNotFoundError` → `sf` not found or not launchable: check that `sf` is on the PATH or that `SF_CLI_PATH` points to it. A `sf.cmd` shim is supported: it must go through the runner's `_command` (escaped `cmd.exe` line), never `shell=True` (@references/rules/sf-cli.md § Principle).
 - `SfCommandError` "réponse sf illisible" → CLI version drift or a command run without `--json`; verify the flags against the matching `sf-cli-reference/` section (`sf <cmd> --help`).
-- `SfCommandError` with a `status != 0` message → read it, surface via `show_toast("danger", ...)`; ensure the call goes through `models/sf_cli.py` with an args list (never `shell=True`). See @rules/sf-cli.md.
+- `SfCommandError` with a `status != 0` message → read it, surface via `show_toast("danger", ...)`; ensure the call goes through `models/sf_cli.py` with an args list (never `shell=True`). See @references/rules/sf-cli.md.
 
 ### 4. DB / migration issue
 
@@ -59,7 +59,7 @@ Read the actual error before touching code. Classify, then act in this order:
 ### 5. QSS / design deviation (visual bug)
 
 - Hardcoded color/size in Python, missing `objectName`, partial dark-mode override, shadow/gradient, a radius other than the 5px/3px tokens, `QMessageBox` for a business message.
-- Route the value through `styles_*.qss` (or `config.ICON_COLORS` for icons), add the missing `objectName`, replace `QMessageBox` with a toast / styled `QDialog`. See `@rules/qss.md` / `@rules/errors.md`.
+- Route the value through `styles_*.qss` (or `config.ICON_COLORS` for icons), add the missing `objectName`, replace `QMessageBox` with a toast / styled `QDialog`. See `@references/rules/qss.md` / `@references/rules/errors.md`.
 
 ## Steps
 
@@ -70,11 +70,11 @@ Read `design-system.md` / `layout.md` on demand if the fix touches UI (no longer
 1. Get the real error (command output, `logs/`, traceback, or the user's repro). If you cannot reproduce, ask for the exact message — do not guess.
 2. Classify with the tree above; read both the failing site and the declaration it depends on.
 3. **Ask: "knowing what I know now, what is the clean fix?"** Implement that, not the quickest patch. If the clean fix is larger than expected, say so before applying.
-4. **Fix plan**: write `docs/plans/NNN-fix-<slug>.md` (next global number, `@rules/plan.md` § 1) with the maintenance skeleton of `@rules/plan.md` § 6: `Scope` = symptom and root cause; sub-tasks in work-order form (`@rules/plan.md` § 4) for the minimum correct change, respecting the layers, the contract (`docs/specs/04-architect.md`), the solution design (`docs/specs/05-solution-design.md`) and the rules; `Changelog line` = the `### Fixed` line. A very small fix (one file, no contract or design change) uses the reduced skeleton (`Symptom`, `Cause`, `Fix`, `Verification`, one sub-task). A fix that needs a contract or design change follows the deviation protocol of `/python-p4-architect` first. Show the plan and ask with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`; once validated, set `Status: validated`.
+4. **Fix plan**: write `docs/plans/NNN-fix-<slug>.md` (next global number, `@references/rules/plan.md` § 1) with the maintenance skeleton of `@references/rules/plan.md` § 6: `Scope` = symptom and root cause; sub-tasks in work-order form (`@references/rules/plan.md` § 4) for the minimum correct change, respecting the layers, the contract (`docs/specs/04-architect.md`), the solution design (`docs/specs/05-solution-design.md`) and the rules; `Changelog line` = the `### Fixed` line. A very small fix (one file, no contract or design change) uses the reduced skeleton (`Symptom`, `Cause`, `Fix`, `Verification`, one sub-task). A fix that needs a contract or design change follows the deviation protocol of `/python-p4-architect` first. Show the plan and ask with `AskUserQuestion`: `Validate the plan (recommended)` / `Adjust`; once validated, set `Status: validated`.
 4b. **Execution**: announce `Task 1/[total] - [title]` (in the user's language) and call the `python-executor` agent (Agent tool, `subagent_type: python-executor`) with the project root, the plan path, the task ID and the generator's `.claude/` folder (`${CLAUDE_SKILL_DIR}/../..`), one call per parent task. On a `blocked` report, apply the stop protocol of `/python-p5-development`.
-5. **Verify**: once the executor reports the last task `done`, re-run `@rules/verification.md §A` for the affected area (a failure becomes a new plan sub-task), then set `Status: done` in the plan; confirm the targeted failure is gone and nothing else broke. Then apply `@rules/readme.md` - if the fix changed a README-documented aspect (DB schema/migration, dependency, structure), regenerate the README.
-6. **Changelog**: append the plan's `Changelog line` (a `### Fixed` entry) under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) - in English, one concise line, no version bump (the bump happens at `/python-release`). If the file is absent (legacy app), skip silently and suggest `/python-load-project` to initialize it. Skip for a non-code fix with no user-visible effect (e.g. a doc typo).
-7. If it took several attempts: produce the **cleanup report** (`@rules/mvc.md` — list every dead element added during failed attempts), then offer `Do you want to remember this point? /python-save-memory`.
+5. **Verify**: once the executor reports the last task `done`, re-run `@references/rules/verification.md §A` for the affected area (a failure becomes a new plan sub-task). Before the §B read-through, run `node "${CLAUDE_SKILL_DIR}/../../scripts/static-checks.mjs" <project-root>`: each `[point] file:line` finding is a discrepancy unless it is a tolerated case of `@references/rules/verification.md` §B, which stays judged by reading; exit 0 clears only the pattern-searched points, not §B. If Node is not available or the script exits 4, do the read-through alone. Then set `Status: done` in the plan; confirm the targeted failure is gone and nothing else broke. Then apply `@references/rules/readme.md` - if the fix changed a README-documented aspect (DB schema/migration, dependency, structure), regenerate the README.
+6. **Changelog**: append the plan's `Changelog line` (a `### Fixed` entry) under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`) - in English, one concise line, no version bump (the bump happens at `/python-release`). If the file is absent (legacy app), skip silently and suggest `/python-load-project` to initialize it. Skip for a non-code fix with no user-visible effect (e.g. a doc typo).
+7. If it took several attempts: produce the **cleanup report** (`@references/rules/mvc.md` — list every dead element added during failed attempts), then offer `Do you want to remember this point? /python-save-memory`.
 
 ## Anti-patterns — what NOT to do
 

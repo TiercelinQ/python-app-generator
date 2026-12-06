@@ -10,14 +10,14 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 
 ## 2. SQL — always parameterized
 
-- 100% parameterized queries (`?` placeholders + params tuple). Zero string concatenation / f-string interpolation of values into SQL. Detail and access pattern: `@rules/db.md`.
+- 100% parameterized queries (`?` placeholders + params tuple). Zero string concatenation / f-string interpolation of values into SQL. Detail and access pattern: `@references/rules/db.md`.
 - All DB access through `models/db.py` — no `sqlite3.connect` / `psycopg.connect` elsewhere.
 
 ## 3. Secrets
 
 - No hardcoded secret (API key, token, password) in the code, `config.py`, or `preferences.json`.
 - User secrets, when required: OS-backed store via `keyring` (validate the dependency in Phase 1). Never plain text on disk.
-- Never log a secret, token, or personally identifiable value (`@rules/logging.md`).
+- Never log a secret, token, or personally identifiable value (`@references/rules/logging.md`).
 
 ## 4. File system
 
@@ -30,11 +30,11 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 - No `eval`, `exec`, or `pickle.load` on untrusted input.
 - Subprocesses: `subprocess.run([...], shell=False)` with an argument list — never `shell=True` with an interpolated string. Same rule for `QProcess` (pass program + args separately).
 - No dynamic import of a module name coming from user input.
-- **Salesforce CLI (if enabled)**: every `sf` call goes through `models/sf_cli.py` via `subprocess.run([sf, *args, "--json"], shell=False)` — user values (alias, SOQL, paths) as separate list elements, never spliced into a string. Binary resolved by `shutil.which` / `config.SF_CLI_PATH`; not found / not launchable → `SfCliNotFoundError` → danger toast (never a fallback to `shell=True`). See `@rules/sf-cli.md`.
+- **Salesforce CLI (if enabled)**: every `sf` call goes through `models/sf_cli.py` via `subprocess.run([sf, *args, "--json"], shell=False)`: user values (alias, SOQL, paths) as separate list elements, never spliced into a string. Binary resolved by `shutil.which` / `config.SF_CLI_PATH`; not found / not launchable → `SfCliNotFoundError` → danger toast (never a fallback to `shell=True`). Only exception to the argument list: a `.cmd`/`.bat` shim (the usual `sf.cmd` on Windows) runs through an explicit `cmd.exe /d /s /c` line built by the runner, every argument quoted and caret-escaped, still with `shell=False`. See `@references/rules/sf-cli.md` § Principle.
 
 ## 6. Dependencies
 
-- Only libraries validated in Phase 1. Pin minimum versions (`@rules/config.md`).
+- Only libraries validated in Phase 1. Pin minimum versions (`@references/rules/config.md`).
 - No remote code download at runtime; everything ships via `requirements.txt`.
 - `pip-audit` (the PyPA dependency-vulnerability check) mentioned in the install instructions of the README - installable via `requirements-dev.txt` or `pipx`; same role as `npm audit` on the npm stacks.
 
@@ -49,4 +49,4 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: no hardcoded secret in source/config; all SQL parameterized; user paths resolved + bounded; no `shell=True` / `eval` / `exec` on untrusted input; secrets (if any) via `keyring`.
+Detailed in `@references/rules/verification.md`. Key points: no hardcoded secret in source/config; all SQL parameterized; user paths resolved + bounded; no `shell=True` / `eval` / `exec` on untrusted input; secrets (if any) via `keyring`.

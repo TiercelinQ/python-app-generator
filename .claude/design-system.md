@@ -23,7 +23,7 @@
 | v1.1    | 2026-06-12 | Dark mode tokens · semantic palette |
 | v1.0    | initial    | Typography, colors, spacing, components, states |
 
-> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1`. Only the mechanics differ (QSS and `config.py` instead of CSS custom properties). The Flutter `design-system.md v2.1` shares the default-palette values but not the 2026-11-28 AA floor (§2). Per-file versions: QSS rules in `rules/qss.md`, accent derivation in `rules/config.md`, layout in `layout.md`.
+> This file shares the palette, the derivation model and every token value with the Electron `design-system.md v2.1`. Only the mechanics differ (QSS and `config.py` instead of CSS custom properties). The Flutter `design-system.md v2.1` shares the default-palette values but not the 2026-11-28 AA floor (§2). Per-file versions: QSS rules in `references/rules/qss.md`, accent derivation in `references/rules/config.md`, layout in `layout.md`.
 
 Every generated application references the active version in its `README.md`.
 
@@ -109,7 +109,7 @@ A project's colors come from a **palette**. Only the **accent is mandatory**: ev
 Token placement:
 
 - **Neutrals and semantics**: literal hex in `resources/styles_light.qss` and `resources/styles_dark.qss`, each rule commented with its source token.
-- **Values QSS cannot hold**: `config.py`: accent stops (`PRIMARY_400`, `PRIMARY_600`, `ON_PRIMARY`), `ICON_COLORS`, `NATIVE_PALETTE`, animation durations (`rules/config.md`).
+- **Values QSS cannot hold**: `config.py`: accent stops (`PRIMARY_400`, `PRIMARY_600`, `ON_PRIMARY`), `ICON_COLORS`, `NATIVE_PALETTE`, animation durations (`references/rules/config.md`).
 - **A project may keep a QSS template with `{{token}}` placeholders and generate the two sheets from one token file.** The generated sheets are what the application loads and what review reads.
 
 ```mermaid
@@ -889,7 +889,7 @@ class InertScope:
 | `disabled-text` on `bg` | 2.54 | 3.62 | exempt: disabled |
 | `border` on `bg` | 1.41 | 1.85 | decorative separator only, never the sole edge of a control |
 
-> Ratios are computed from the hex values above (WCAG relative luminance). They are computed, not measured by a third-party tool on the rendered pixels. For any other palette, Phase 1 runs the AA check (`scripts/derive-palette.py`) on: `text` on `bg`, `primary-bg` and `bg-elevated`; `text-subtle` on the four surfaces, `primary-bg` and the status `*-50`; `border-strong` on the four surfaces; `primary` on `bg`, `bg-subtle` and `primary-bg`; `text-on-primary` on `primary-600/700/800`; `text-on-danger` on `danger-fill`; each `*-600` on `bg` and on its `*-50`; and the filled-button ring (`text` on `primary-600` and `danger-fill`, 3:1); it reports failures without blocking (`rules/config.md`).
+> Ratios are computed from the hex values above (WCAG relative luminance). They are computed, not measured by a third-party tool on the rendered pixels. For any other palette, Phase 1 runs the AA check (`scripts/derive-palette.py`) on: `text` on `bg`, `primary-bg` and `bg-elevated`; `text-subtle` on the four surfaces, `primary-bg` and the status `*-50`; `border-strong` on the four surfaces; `primary` on `bg`, `bg-subtle` and `primary-bg`; `text-on-primary` on `primary-600/700/800`; `text-on-danger` on `danger-fill`; each `*-600` on `bg` and on its `*-50`; and the filled-button ring (`text` on `primary-600` and `danger-fill`, 3:1); it reports failures without blocking (`references/rules/config.md`).
 
 ---
 

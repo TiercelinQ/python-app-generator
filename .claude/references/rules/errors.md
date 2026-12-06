@@ -24,11 +24,11 @@ class FileError(Exception):
     """Erreur lecture/écriture fichier."""
 ```
 
-If the Salesforce CLI integration is on (Phase 1), `models/exceptions.py` also defines (raised by `models/sf_cli.py`, see `@rules/sf-cli.md`):
+If the Salesforce CLI integration is on (Phase 1), `models/exceptions.py` also defines (raised by `models/sf_cli.py`, see `@references/rules/sf-cli.md`):
 
 ```python
 class SfCliNotFoundError(Exception):
-    """sf CLI introuvable ou non exécutable (PATH/SF_CLI_PATH, shim .cmd Windows)."""
+    """sf CLI introuvable ou non exécutable (PATH/SF_CLI_PATH)."""
 
 class SfCommandError(Exception):
     """sf a retourné status != 0, expiré, ou une réponse illisible."""
@@ -168,4 +168,4 @@ Types, durations, position, and anatomy: `layout.md §5` (single source — not 
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: named business exceptions defined in `models/exceptions.py` (never a generic `raise Exception(...)`) and raised by the models; caught in the controller via `try/except`, never propagated to the view; surfaced through `view.show_toast(type, message, description=None)` — no `QMessageBox`, no inline banner; `sys.excepthook` installed in `main.py` (logs the stacktrace then shows a danger toast, nothing on stdout/stderr in `--windowed` mode); no `except Exception` swallowing without re-raise outside the excepthook, and no `print(traceback)` (use `logger.exception(...)`).
+Detailed in `@references/rules/verification.md`. Key points: named business exceptions defined in `models/exceptions.py` (never a generic `raise Exception(...)`) and raised by the models; caught in the controller via `try/except`, never propagated to the view; surfaced through `view.show_toast(type, message, description=None)` — no `QMessageBox`, no inline banner; `sys.excepthook` installed in `main.py` (logs the stacktrace then shows a danger toast, nothing on stdout/stderr in `--windowed` mode); no `except Exception` swallowing without re-raise outside the excepthook, and no `print(traceback)` (use `logger.exception(...)`).

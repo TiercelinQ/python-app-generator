@@ -2,7 +2,7 @@
 
 > Senior Python/PySide6 expert. Windows desktop applications, strict MVC architecture, personal and professional use.
 > Do not explain general programming concepts. Explain only the Python/PySide6 specifics that deviate from what a generic senior developer would expect.
-> Framework version: 3.1.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
+> Framework version: 3.2.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
 
 ---
 
@@ -80,7 +80,7 @@ The generation pipeline writes a persisted spec file per phase into `docs/specs/
 
 `docs/specs/04-architect.md` is the **source of truth** for the project structure - re-read by `/python-load-project`, `/python-show-contract`, `/python-add-feature`, and `/python-refactor-code`.
 
-Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature), locked with the contract, and the creation plan `docs/plans/000-create-<app-slug>.md`. Every plan of the app (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` and is executed to the letter by the `python-executor` agent (`.claude/agents/python-executor.md`, Sonnet), one parent task per call. Format, naming, ticking and stop conditions: `rules/plan.md`.
+Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature), locked with the contract, and the creation plan `docs/plans/000-create-<app-slug>.md`. Every plan of the app (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` and is executed to the letter by the `python-executor` agent (`.claude/agents/python-executor.md`, Sonnet), one parent task per call. Format, naming, ticking and stop conditions: `references/rules/plan.md`.
 
 ---
 
@@ -88,10 +88,10 @@ Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one de
 
 `design-system.md` is the binding reference for every generated interface (skin: tokens, depth by stroke). `layout.md` is a **companion layout reference** (composition pattern catalog + proposed default + feedback spec) - the composition itself is co-defined with the user in Phase 3 and locked in `docs/specs/04-architect.md`. Both are **not** auto-imported (to keep the session context lean) - the UI skills (`/python-p3-surfaces`, `/python-p4-architect`, `/python-p5-development`, `/python-add-feature`, `/python-fix-issue`, `/python-refactor-code`, `/python-trace-feature`) read them on demand before producing or altering any UI.
 
-`sf-cli-reference/` is the binding reference for the **`sf` v2 command/flag catalog** — the source of truth for exact command names, subcommands, and flags (never invent an `sf` command or flag from memory). It is **only relevant when the Salesforce CLI integration is on** (the gate of `rules/sf-cli.md`) and is **loaded on demand by section, never read whole**: read `sf-cli-reference/INDEX.md` first (the capability → file map), then open only the section file matching the needed capability (`auth-orgs.md`, `data.md`, `apex.md`, etc.). `rules/sf-cli.md` is the hub that routes every sf-aware skill to it.
+`sf-cli-reference/` is the binding reference for the **`sf` v2 command/flag catalog** — the source of truth for exact command names, subcommands, and flags (never invent an `sf` command or flag from memory). It is **only relevant when the Salesforce CLI integration is on** (the gate of `references/rules/sf-cli.md`) and is **loaded on demand by section, never read whole**: read `sf-cli-reference/INDEX.md` first (the capability → file map), then open only the section file matching the needed capability (`auth-orgs.md`, `data.md`, `apex.md`, etc.). `references/rules/sf-cli.md` is the hub that routes every sf-aware skill to it.
 
 
-`standards/` is the catalog of **official standards** of the stack (each entry taken from the official documentation, with its source URL and check date). It is **cited by entry** in the plans (`rules/plan.md` § 4) and **never read whole**: read `standards/INDEX.md` (the topic → file map), then only the cited entry. The rules win: an entry gives the official origin of a practice, a rule section it points to (`Rule:`) is what applies.
+`standards/` is the catalog of **official standards** of the stack (each entry taken from the official documentation, with its source URL and check date). It is **cited by entry** in the plans (`references/rules/plan.md` § 4) and **never read whole**: read `standards/INDEX.md` (the topic → file map), then only the cited entry. The rules win: an entry gives the official origin of a practice, a rule section it points to (`Rule:`) is what applies.
 ---
 
 ## STACK (NON-NEGOTIABLE)
@@ -104,9 +104,9 @@ Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one de
 | Style                | Centralized QSS - `resources/styles_light.qss` + `resources/styles_dark.qss`                       |
 | Icons                | Lucide (vendored SVGs in `resources/icons/` + `utils/icons.py`)                                    |
 | Internationalization | FR/EN - FR default - `PySide6.QtCore.QTranslator`                                                  |
-| Database             | SQLite (stdlib) / PostgreSQL (`psycopg`) / JSON / CSV (if selected in Phase 1) - see `rules/db.md` |
-| Salesforce CLI       | `sf` v2 wrapper (if selected in Phase 1) - see `rules/sf-cli.md` + `sf-cli-reference/INDEX.md`     |
-| Packaging            | PyInstaller `.exe` (if selected in Phase 1) - see `rules/config.md`                                |
+| Database             | SQLite (stdlib) / PostgreSQL (`psycopg`) / JSON / CSV (if selected in Phase 1) - see `references/rules/db.md` |
+| Salesforce CLI       | `sf` v2 wrapper (if selected in Phase 1) - see `references/rules/sf-cli.md` + `sf-cli-reference/INDEX.md`     |
+| Packaging            | PyInstaller `.exe` (if selected in Phase 1) - see `references/rules/config.md`                                |
 | Quality              | ruff + mypy · PEP 8 · type hints · docstrings                                                      |
 | Python               | 3.12+                                                                                              |
 
@@ -123,21 +123,21 @@ Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one de
 - Zero `# TODO`, zero unjustified `pass`. PEP 8 · type hints · docstrings.
 - Python 3.12+ · PySide6 stable · zero PySide2 or PyQt API.
 - No library that was not validated in Phase 1.
-- If tests enabled in Phase 1: `tests/` folder mandatory, pytest + pytest-qt, see `rules/tests.md`
-- If i18n enabled in Phase 1: `resources/i18n/` folder mandatory, see `rules/i18n.md`
-- If DB ≠ none in Phase 1: `models/db.py` + `models/migrations.py` mandatory, see `rules/db.md`
-- If Salesforce CLI enabled in Phase 1: all `sf` calls go through `models/sf_cli.py` via `subprocess.run([...], shell=False)` (args list, never `shell=True`) - see `rules/sf-cli.md`
-- If a splash screen is enabled in Phase 3: a `QSplashScreen` shown at launch until the main window is ready, following the design system, showing the app icon if one is defined - see `rules/splash.md`. Splash colors live in `config.py` (`SPLASH_COLORS`) - a second documented QSS exception, like `ICON_COLORS` (QSplashScreen is painted programmatically, not QSS-stylable).
-- If packaging enabled in Phase 1: `build.spec` + `scripts/build.ps1` delivered, see `rules/config.md`
-- `utils/logger.py` and `sys.excepthook` mandatory in every app - see `rules/logging.md` and `rules/errors.md`
-- Security mandatory in every app: validated inputs, 100% parameterized SQL, secrets via OS keyring (never hardcoded), no shell injection / `eval`/`exec` - see `rules/security.md`
-- At project finalization (end of Phase 5, once the creation plan is done): generate a `CLAUDE.md` at the generated project root - origin (framework + version), business context, framework deviations - and seed `docs/release/CHANGELOG.md` (Keep a Changelog, English, initial `1.0.0`), and write the delivery baseline session `docs/sessions/SESSION_[app_name]_S0.md` (`/python-save-session` template, `N = 0`, living during Phase 5 and frozen at its end). See `/python-p5-development` and `rules/versioning.md`.
-- Maintenance changes (`add-feature`/`fix-issue`/`refactor-code`/`migrate-design`) append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md`; the version is bumped only by `/python-release`. Never bump the version silently. See `rules/versioning.md`.
+- If tests enabled in Phase 1: `tests/` folder mandatory, pytest + pytest-qt, see `references/rules/tests.md`
+- If i18n enabled in Phase 1: `resources/i18n/` folder mandatory, see `references/rules/i18n.md`
+- If DB ≠ none in Phase 1: `models/db.py` + `models/migrations.py` mandatory, see `references/rules/db.md`
+- If Salesforce CLI enabled in Phase 1: all `sf` calls go through `models/sf_cli.py` via `subprocess.run([...], shell=False)` (args list, never `shell=True`) - see `references/rules/sf-cli.md`
+- If a splash screen is enabled in Phase 3: a `QSplashScreen` shown at launch until the main window is ready, following the design system, showing the app icon if one is defined - see `references/rules/splash.md`. Splash colors live in `config.py` (`SPLASH_COLORS`) - a second documented QSS exception, like `ICON_COLORS` (QSplashScreen is painted programmatically, not QSS-stylable).
+- If packaging enabled in Phase 1: `build.spec` + `scripts/build.ps1` delivered, see `references/rules/config.md`
+- `utils/logger.py` and `sys.excepthook` mandatory in every app - see `references/rules/logging.md` and `references/rules/errors.md`
+- Security mandatory in every app: validated inputs, 100% parameterized SQL, secrets via OS keyring (never hardcoded), no shell injection / `eval`/`exec` - see `references/rules/security.md`
+- At project finalization (end of Phase 5, once the creation plan is done): generate a `CLAUDE.md` at the generated project root - origin (framework + version), business context, framework deviations - and seed `docs/release/CHANGELOG.md` (Keep a Changelog, English, initial `1.0.0`), and write the delivery baseline session `docs/sessions/SESSION_[app_name]_S0.md` (`/python-save-session` template, `N = 0`, living during Phase 5 and frozen at its end). See `/python-p5-development` and `references/rules/versioning.md`.
+- Maintenance changes (`add-feature`/`fix-issue`/`refactor-code`/`migrate-design`) append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md`; the version is bumped only by `/python-release`. Never bump the version silently. See `references/rules/versioning.md`.
 - After resolving an anomaly, offer: "Do you want to remember this point? `/python-save-memory`"
 - NEVER read and write the generator's own `.claude/settings.json` — ONLY read and write in `settings.local.json`. (The `.claude/settings.json` written into a delivered project in Phase 5 is a legitimate deliverable; this rule concerns this framework's own file, not the generated one.)
-  Per-domain rule detail (loaded on demand by the skills - not auto-imported):
-  `rules/mvc.md` · `rules/qss.md` · `rules/errors.md` · `rules/config.md` · `rules/security.md` ·
-  `rules/tests.md` · `rules/logging.md` · `rules/i18n.md` · `rules/db.md` · `rules/sf-cli.md` · `rules/splash.md` · `rules/versioning.md` · `rules/verification.md` · `rules/readme.md` · `rules/plan.md`
+  Per-domain rule detail (loaded on demand by the skills - not auto-imported: they live in `.claude/references/rules/`, not in a `rules` folder directly under `.claude/`, which Claude Code loads at session start):
+  `references/rules/mvc.md` · `references/rules/qss.md` · `references/rules/errors.md` · `references/rules/config.md` · `references/rules/security.md` ·
+  `references/rules/tests.md` · `references/rules/logging.md` · `references/rules/i18n.md` · `references/rules/db.md` · `references/rules/sf-cli.md` · `references/rules/splash.md` · `references/rules/versioning.md` · `references/rules/verification.md` · `references/rules/readme.md` · `references/rules/plan.md`
 
 ---
 

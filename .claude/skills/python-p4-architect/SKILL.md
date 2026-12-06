@@ -25,13 +25,13 @@ Produce a complete, unambiguous contract and solution design that leave no decis
 
 **Preconditions** - `docs/specs/01-scoping.md`, `02-featuring.md` and `03-surfaces.md` must exist. If one is missing: stop, name the missing file and the phase that writes it, and point to `/python-show-state`. Never rebuild a missing spec from memory. If `docs/specs/04-architect.md` already exists, ask with `AskUserQuestion` before going further: `Keep the existing contract (recommended)` / `Rebuild it`. Same question for `docs/specs/05-solution-design.md` and for `docs/plans/000-create-*.md` when they exist; rebuilding the contract rebuilds the design and the plan too.
 
-At start: read `@rules/mvc.md` (tree, MVC conventions), `@rules/qss.md` (tokens → QSS) and `@rules/plan.md` (plan format, work-order anatomy) and `standards/INDEX.md` (official standards catalog, cited by entry in the plan). Read `@rules/errors.md`, `@rules/security.md` and `@rules/db.md` (if DB) before writing the solution design: its entries apply them. **If the Salesforce CLI integration is on (Phase 1), also read @rules/sf-cli.md** (runner, exceptions, Org Manager scaffold). Read `docs/specs/01-scoping.md` through `03-surfaces.md` for the validated decisions (the derived palette is in `01-scoping.md`). From the binding references, read only what the contract needs: `design-system.md` §2 to §4 and §13 (token names), `layout.md` §1 and §12 (global structure, composition patterns). Open another section only when a row of the contract depends on it.
+At start: read `@references/rules/mvc.md` (tree, MVC conventions), `@references/rules/qss.md` (tokens → QSS) and `@references/rules/plan.md` (plan format, work-order anatomy) and `standards/INDEX.md` (official standards catalog, cited by entry in the plan). Read `@references/rules/errors.md`, `@references/rules/security.md` and `@references/rules/db.md` (if DB) before writing the solution design: its entries apply them. **If the Salesforce CLI integration is on (Phase 1), also read @references/rules/sf-cli.md** (runner, exceptions, Org Manager scaffold). Read `docs/specs/01-scoping.md` through `03-surfaces.md` for the validated decisions (the derived palette is in `01-scoping.md`). From the binding references, read only what the contract needs: `design-system.md` §2 to §4 and §13 (token names), `layout.md` §1 and §12 (global structure, composition patterns). Open another section only when a row of the contract depends on it.
 
 Present (in the user's language, as plain Markdown — never inside a code block):
 
-1. **Complete project tree** (model: `@rules/mvc.md`) as a `| Path | Role |` table: one row per file, path relative to the project root, conditional files only when their option is on. The design-system files are always part of it: `views/base.py`, `views/overlays.py`, `utils/styles.py`, `utils/a11y.py`, `utils/icons.py` (plus `views/sliding_underline.py` when the retained composition has tabs / horizontal navigation).
+1. **Complete project tree** (model: `@references/rules/mvc.md`) as a `| Path | Role |` table: one row per file, path relative to the project root, conditional files only when their option is on. The design-system files are always part of it: `views/base.py`, `views/overlays.py`, `utils/styles.py`, `utils/a11y.py`, `utils/icons.py` (plus `views/sliding_underline.py` when the retained composition has tabs / horizontal navigation).
 
-   **If the Salesforce CLI integration is on (Phase 1)**: add the runner + Org Manager files to the tree (`models/sf_cli.py`, `views/org_manager_view.py`, `controllers/org_manager_controller.py`). The `sf` runtime prerequisite and the `SF_CLI_PATH` setting are part of the contract. See @rules/sf-cli.md.
+   **If the Salesforce CLI integration is on (Phase 1)**: add the runner + Org Manager files to the tree (`models/sf_cli.py`, `views/org_manager_view.py`, `controllers/org_manager_controller.py`). The `sf` runtime prerequisite and the `SF_CLI_PATH` setting are part of the contract. See @references/rules/sf-cli.md.
 
 2. **Tokens → planned QSS rules table** (`styles_light.qss` + `styles_dark.qss` selectors and the tokens they consume):
 
@@ -46,9 +46,9 @@ Present (in the user's language, as plain Markdown — never inside a code block
 
 The example rows use the **default composition** (topbar + tabs). The `objectName` anchors and QSS targets always follow **the retained composition from `docs/specs/03-surfaces.md`** — another pattern (`layout.md` §12) replaces them with its own widgets and anchors (`#sidebar`, `#menu_bar`, `#master_list`/`#detail_pane`).
 
-**If the splash screen is on (Phase 3)**: add `views/splash_screen.py` to the tree, note the `SPLASH_MIN_DURATION_MS` + `SPLASH_COLORS` constants in `config.py`, and the `main.py` orchestration (`create_splash` before `MainWindow`, `splash.finish(window)` after the min duration). The icon source (Phase 1 icon reused, path provided in Phase 3, or text-only) is part of the contract. See @rules/splash.md.
+**If the splash screen is on (Phase 3)**: add `views/splash_screen.py` to the tree, note the `SPLASH_MIN_DURATION_MS` + `SPLASH_COLORS` constants in `config.py`, and the `main.py` orchestration (`create_splash` before `MainWindow`, `splash.finish(window)` after the min duration). The icon source (Phase 1 icon reused, path provided in Phase 3, or text-only) is part of the contract. See @references/rules/splash.md.
 
-3. **Source → test mapping** (only if tests enabled in Phase 1): each source module → its `test_*.py` file (incl. `models/sf_cli.py` / `controllers/org_manager_controller.py` if the Salesforce integration is on). See `@rules/tests.md`.
+3. **Source → test mapping** (only if tests enabled in Phase 1): each source module → its `test_*.py` file (incl. `models/sf_cli.py` / `controllers/org_manager_controller.py` if the Salesforce integration is on). See `@references/rules/tests.md`.
 
 4. **Solution design** (see "Write the solution design" below for the content): the app-wide design, then one design entry per feature retained in `02-featuring.md`. Show it after the tables, feature by feature.
 
@@ -80,26 +80,27 @@ Write `docs/specs/05-solution-design.md` (in the user's language) right after th
 1. Application design - app-wide decisions, each one concrete:
    - Data flow: the path of a user action through view signal, controller slot, model, storage, and back to the view.
    - State: what lives in the views, in the models, in `config.py`, in preferences (every preference key with its type and default).
-   - Errors: every named exception of `models/exceptions.py`, the toast type and the message it maps to (`@rules/errors.md`).
-   - Logging: the business steps logged at `INFO` (`@rules/logging.md`).
-   - Security: the validation of each kind of input, path confinement, secrets handling if any (`@rules/security.md`).
-   - Persistence: tables or files, columns or fields, schema version 1 (`@rules/db.md` if DB).
+   - Errors: every named exception of `models/exceptions.py`, the toast type and the message it maps to (`@references/rules/errors.md`).
+   - Logging: the business steps logged at `INFO` (`@references/rules/logging.md`).
+   - Security: the validation of each kind of input, path confinement, secrets handling if any (`@references/rules/security.md`).
+   - Persistence: tables or files, columns or fields, schema version 1 (`@references/rules/db.md` if DB).
    - App conventions: `objectName` and dynamic-property naming, i18n context if enabled.
 2. Feature design - one entry per feature retained in `02-featuring.md`, headed `### F<n> - <feature name>`, numbered in the plan order:
    - Source: the `02-featuring.md` feature and its MoSCoW priority.
    - Components end to end: model, view, controller, signals and slots, QSS rules, Lucide icons - each a path or name of the contract.
+   - Data tables (only if a view of the feature shows one): each column with its sort type (`text`, `number`, `date`) and the typed value stored in `UserRole`, and the actions column named as not sortable (`layout.md` § 8, `make_sortable` of `views/base.py`, `@references/rules/mvc.md`).
    - Public signatures: typed Python signatures of the model methods, controller slots and view signals.
-   - Inputs and validation: shape of each input and the checks applied (type, required fields, bounds, format) and where (`@rules/security.md` § 1).
+   - Inputs and validation: shape of each input and the checks applied (type, required fields, bounds, format) and where (`@references/rules/security.md` § 1).
    - Error cases: each case, the exception raised, the toast shown (type + message).
    - Data flow: the numbered steps of the main scenario.
    - Acceptance criteria: copied from `02-featuring.md`, made checkable.
-   - Tests (only if tests are on): test files and the behaviors each one asserts (`@rules/tests.md`).
+   - Tests (only if tests are on): test files and the behaviors each one asserts (`@references/rules/tests.md`).
 
 Like the contract, the solution design is **locked**: any later change follows the deviation protocol above.
 
 ## Write the plan
 
-Once validation 1/2 is given, derive `docs/plans/000-create-<app-slug>.md` from the contract and the solution design, following `@rules/plan.md` (§ 5 creation plan, § 4 work-order anatomy). The plan adds no decision: every `Files`, `Implement` and `Apply` line traces to the contract, the design or a rule. In `Apply`, cite next to the rule sections the `standards/` entries that govern the sub-task (open only the entries the `INDEX.md` map points to). `Status: draft`.
+Once validation 1/2 is given, derive `docs/plans/000-create-<app-slug>.md` from the contract and the solution design, following `@references/rules/plan.md` (§ 5 creation plan, § 4 work-order anatomy). The plan adds no decision: every `Files`, `Implement` and `Apply` line traces to the contract, the design or a rule. In `Apply`, cite next to the rule sections the `standards/` entries that govern the sub-task (open only the entries the `INDEX.md` map points to), and `layout.md` § 8 Data table for the view sub-task of a feature with a data table. `Status: draft`.
 
 Announce it in the user's language: the list of parent tasks (`T<n> - <title>`, sub-task count), then the path of the plan file.
 

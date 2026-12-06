@@ -75,7 +75,7 @@ def create_splash(theme: str) -> QSplashScreen:
     return QSplashScreen(pixmap)
 ```
 
-- Stroke-based design: `pixmap.fill` with the themed neutral, no shadow, no gradient. The splash pixmap stays rectangular — a transient top-level surface, the 5px `radius` token does not apply to it (`@rules/qss.md`).
+- Stroke-based design: `pixmap.fill` with the themed neutral, no shadow, no gradient. The splash pixmap stays rectangular — a transient top-level surface, the 5px `radius` token does not apply to it (`@references/rules/qss.md`).
 - No `objectName` (a `QSplashScreen` pixmap is not a styled QSS widget).
 
 ## Orchestration — `main.py`
@@ -88,11 +88,11 @@ from PySide6.QtCore import QTimer
 setup_logging()
 run_migrations()                          # if DB
 app = QApplication(sys.argv)
-app.setStyle("Fusion")                    # mandatory — @rules/qss.md
+app.setStyle("Fusion")                    # mandatory — @references/rules/qss.md
 install_translator(app)                   # if i18n
 
 theme = _resolve_startup_theme()          # persisted preference, else OS
-splash = create_splash(theme)             # if splash enabled — @rules/splash.md
+splash = create_splash(theme)             # if splash enabled — @references/rules/splash.md
 splash.show()
 app.processEvents()                       # paint the splash immediately
 
@@ -114,9 +114,9 @@ sys.exit(app.exec())
 - **Do not** add business logic to `views/splash_screen.py` — it builds a pixmap and returns the splash.
 - **Do not** block on the splash (no `app.exec()` loop, no modal) — it self-dismisses via `splash.finish(window)`.
 - **Do not** load a remote image — the icon is the local `resources/icon.ico`.
-- **Do not** add a shadow or gradient to the splash, and keep its pixmap rectangular — depth is stroke-based and the splash is a transient surface (`@rules/qss.md`).
+- **Do not** add a shadow or gradient to the splash, and keep its pixmap rectangular — depth is stroke-based and the splash is a transient surface (`@references/rules/qss.md`).
 - **Do not** ship the splash when Phase 3 "Splash screen" = No (no file, no `SPLASH_*` constant).
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points (if splash enabled): `views/splash_screen.py` present (PySide6 only, no business logic); `SPLASH_MIN_DURATION_MS` + `SPLASH_COLORS` in `config.py`; `create_splash` called in `main.py` before `MainWindow`, dismissed via `splash.finish(window)` after the min duration; colors read from `config.SPLASH_COLORS` (no hardcoded value in the view); icon resolved to `resources/icon.ico` or text-only fallback.
+Detailed in `@references/rules/verification.md`. Key points (if splash enabled): `views/splash_screen.py` present (PySide6 only, no business logic); `SPLASH_MIN_DURATION_MS` + `SPLASH_COLORS` in `config.py`; `create_splash` called in `main.py` before `MainWindow`, dismissed via `splash.finish(window)` after the min duration; colors read from `config.SPLASH_COLORS` (no hardcoded value in the view); icon resolved to `resources/icon.ico` or text-only fallback.

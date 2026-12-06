@@ -25,7 +25,7 @@ The converted files on disk (QSS sheets, `config.py` colors, icon usages, new he
 
 The project is loaded (`/python-load-project`) and detected on design system **v1.x** (README reference; markers: `qtawesome` in `requirements.txt`/imports, no `resources/icons/`, no `utils/icons.py`). If the app is already on v2.0 or v2.1, say so and stop: a v2.0 app is maintained in its own v2.0 conventions, and no v2.0 to v2.1 path is provided.
 
-**Load context**: `design-system.md` (v2.1) + `layout.md` (v4.2) + `@rules/qss.md` + `@rules/config.md` + `@rules/mvc.md` (cleanup protocol) + `@rules/verification.md`, and the app's `docs/specs/01-scoping.md` (original palette choice) + `docs/specs/04-architect.md` (locked contract).
+**Load context**: `design-system.md` (v2.1) + `layout.md` (v4.2) + `@references/rules/qss.md` + `@references/rules/config.md` + `@references/rules/mvc.md` (cleanup protocol) + `@references/rules/verification.md`, and the app's `docs/specs/01-scoping.md` (original palette choice) + `docs/specs/04-architect.md` (locked contract).
 
 ## Step 1 — Inventory (read-only)
 
@@ -48,13 +48,13 @@ Present the plan (in the user's language): files touched, the icon mapping table
 
 ## Step 4 - Conversion (one pass, complete files)
 
-1. **QSS sheets** — full v2.1 rewrite of both sheets per `@rules/qss.md`: tinted neutrals with the surface ladder (`bg-panel`) + derived semantics (`danger-fill`) + pre-blended `disabled-*` and `overlay` as literal hex, `border-radius: 5px` (3px nested), rules selected by dynamic property (`variant`, `btnSize`, `role`, `tone`, `error`), neutral hover = border strengthening to `border-strong` (transparent 1px borders added so layout never shifts), control edge on `border-strong`, `pressed` = `bg-muted`, focus ring drawn inside the widget (`text` on filled buttons), topbar and menu bar on `bg-subtle`, drawer/dialog on `bg-elevated` with `border-strong`, statusbar `text-subtle` derived value, no pinned `font-family`, selected-tab border-bottom removed (the underline widget replaces it), `/* token : … */` comments updated.
+1. **QSS sheets** — full v2.1 rewrite of both sheets per `@references/rules/qss.md`: tinted neutrals with the surface ladder (`bg-panel`) + derived semantics (`danger-fill`) + pre-blended `disabled-*` and `overlay` as literal hex, `border-radius: 5px` (3px nested), rules selected by dynamic property (`variant`, `btnSize`, `role`, `tone`, `error`), neutral hover = border strengthening to `border-strong` (transparent 1px borders added so layout never shifts), control edge on `border-strong`, `pressed` = `bg-muted`, focus ring drawn inside the widget (`text` on filled buttons), topbar and menu bar on `bg-subtle`, drawer/dialog on `bg-elevated` with `border-strong`, statusbar `text-subtle` derived value, no pinned `font-family`, selected-tab border-bottom removed (the underline widget replaces it), `/* token : … */` comments updated.
 2. **`config.py`** — derived `PRIMARY_*` (`primary-600` AA-darkened)/`ON_PRIMARY`, `ICON_COLORS` rewritten with the derived values (+ `on-primary`), add `NATIVE_PALETTE`, `ICON_SM/MD/LG`, `ICON_STROKE = 1.75`, `ANIM_DEFAULT_MS = 160`, `ANIM_SLOW_MS = 240`, `ANIMATIONS_ENABLED = True` (read from `animations_enabled()` at startup); `SPLASH_COLORS` re-derived if the splash is on.
    2b. **Theme and accessibility helpers** — add `utils/styles.py` (`apply_theme`, `build_palette`, `load_stylesheet`, `icon_file`), `utils/a11y.py` (`InertScope`), `views/base.py` (`Frame`, `Button` with `Qt.TabFocus`, `IconButton`, `FittedList`, `SelectionBarDelegate`), `views/overlays.py` (`ModalDialog`, `Drawer`, danger-toast `Alert` event), `animations_enabled()` in `utils/helpers.py`; route theme changes through `apply_theme` and call `repolish` after every dynamic-property change (reference implementations: `design-system.md §2, §7, §8, §11, §12`).
 3. **Icons** — remove `qtawesome` from `requirements.txt`; add `utils/icons.py` (Lucide SVG → themed `QIcon` helper, `design-system.md §10`); vendor the needed SVGs into `resources/icons/` (source: npm `lucide-static` or the official Lucide repo — verify each name at the source); replace every `qta.icon("fa6s.…", color=…)` call with `get_icon("…", color_key, theme, size)` using the mapping below.
 4. **Underline** — only if the retained composition has tabs / horizontal navigation (the underline exists nowhere else, `design-system.md §8`): add `views/sliding_underline.py` (reference implementation in §8) wired to the tab bar on tab change (animated) and on resize/mount (snap). Snaps when `config.ANIMATIONS_ENABLED` is off.
 5. **Docs** — app `README.md`: design system reference → `v2.1` (+ layout `v4.2`), stack line Icons → Lucide, `qtawesome` removed from prerequisites; app `CLAUDE.md`: dated migration note under `## Deviations from the framework` (or a `## Design system migration` block); `docs/specs/04-architect.md`: refresh the tokens → QSS table values, add the new files (`utils/icons.py`, `views/sliding_underline.py`, `resources/icons/`), append a dated migration note (this validated run is the contract amendment).
-6. **Changelog** — append a `### Changed` entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`): `- Migrated UI to design system v2.1.` (English, no version bump; migrate-design infers MINOR at `/python-release`). If the file is absent (legacy app never initialized), skip silently and suggest `/python-load-project`.
+6. **Changelog** — append a `### Changed` entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`): `- Migrated UI to design system v2.1.` (English, no version bump; migrate-design infers MINOR at `/python-release`). If the file is absent (legacy app never initialized), skip silently and suggest `/python-load-project`.
 
 ### Icon mapping — Font Awesome 6 (`fa6s.*`) → Lucide SVG name
 
@@ -76,10 +76,10 @@ Any icon not in this table: pick the closest Lucide equivalent, verify the SVG e
 
 ## Step 5 — Verification and summary
 
-- Run `@rules/verification.md §A` in full (`pip install` → `ruff check` → `ruff format --check` → `mypy` → `pytest` if tests exist → `python main.py` smoke) — a failure is blocking.
+- Run `@references/rules/verification.md §A` in full (`pip install` → `ruff check` → `ruff format --check` → `mypy` → `pytest` if tests exist → `python main.py` smoke) — a failure is blocking.
 - Residual grep: `qtawesome`, `fa6`, `qta.icon` must return nothing in the source; the old v1.x hex must be gone from the sheets and `config.py` (neutrals `#1C1C1C`, `#F9FAFB`, `#F3F4F6`, `#9CA3AF`, `#E5E7EB`, `#D1D5DB`, `#6B7280` and semantics `#16A34A`, `#D97706`, `#DC2626`, `#2563EB` — `#FFFFFF` legitimately survives as `ON_PRIMARY`).
 - Manual visual pass by the user: state that colors, radius, hover, and the tab underline are the only intended visible changes — every feature must behave identically. Report the conversion summary (files, icon mappings, AA results).
-- After an anomaly: cleanup protocol (`@rules/mvc.md`), then offer `/python-save-memory`.
+- After an anomaly: cleanup protocol (`@references/rules/mvc.md`), then offer `/python-save-memory`.
 
 ## Anti-patterns — what NOT to do
 
@@ -92,4 +92,4 @@ Any icon not in this table: pick the closest Lucide equivalent, verify the SVG e
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: §A executable suite green after conversion; zero `qtawesome`/`fa6` residue in source and `requirements.txt`; both QSS sheets fully v2.1 (tinted neutrals and surface ladder, AA-darkened accent, derived semantics, radius token, border-strengthening hover, ring inside the widget, no selected border-bottom) with `utils/icons.py` + `utils/styles.py` + `utils/a11y.py` + `views/base.py` + `views/overlays.py` + `resources/icons/` + `views/sliding_underline.py` present; app README/CLAUDE.md/04-architect.md updated with the v2.1 reference and the dated migration note.
+Detailed in `@references/rules/verification.md`. Key points: §A executable suite green after conversion; zero `qtawesome`/`fa6` residue in source and `requirements.txt`; both QSS sheets fully v2.1 (tinted neutrals and surface ladder, AA-darkened accent, derived semantics, radius token, border-strengthening hover, ring inside the widget, no selected border-bottom) with `utils/icons.py` + `utils/styles.py` + `utils/a11y.py` + `views/base.py` + `views/overlays.py` + `resources/icons/` + `views/sliding_underline.py` present; app README/CLAUDE.md/04-architect.md updated with the v2.1 reference and the dated migration note.

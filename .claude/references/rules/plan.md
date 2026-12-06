@@ -13,7 +13,7 @@
 - `<slug>`: kebab-case ASCII, no accents, from the plan title (e.g. `export-csv`).
 - `000` is reserved for the creation plan, unique per app: `000-create-<app-slug>.md`, `<app-slug>` = the app name in kebab-case. It is frozen once every box is ticked; only an explicit user request starts a new creation cycle.
 - The status lives in the plan header, never in the file name: S0, the changelog and the solution design link to plans by name.
-- `docs/plans/` is covered by the `docs/*` rule of `.gitignore` (`@rules/config.md` § `.gitignore`), like the specs. Do not add a negation for it.
+- `docs/plans/` is covered by the `docs/*` rule of `.gitignore` (`@references/rules/config.md` § `.gitignore`), like the specs. Do not add a negation for it.
 
 ## 2. Roles
 
@@ -39,7 +39,7 @@ Updated: YYYY-MM-DD
 - [ ] T1.1 <sub-task title>
   - Files: `<path>`, `<path>`
   - Implement: <what, with the signatures copied from the design>
-  - Apply: `@rules/<file>.md` § <heading>, ...
+  - Apply: `@references/rules/<file>.md` § <heading>, ...
   - Done when: `verification.md` §B items <n>, <n>; <specific check if any>
 
 ## Blocked
@@ -55,7 +55,7 @@ Each sub-task is a self-sufficient work order. The executor reads it, the design
 
 - **Files**: exact paths, each present in the contract tree (`04-architect.md` § 1). A file absent from the contract is a contract deviation, decided by the architect before the plan is validated, never by the executor.
 - **Implement**: what to write, precise enough to leave no choice: public signatures, signals and slots, input shapes and their validation, error cases and the toast each one raises, copied or referenced from `05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature). Forbidden wording: "as needed", "etc.", "handle errors" without naming them, "choose a suitable...".
-- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@rules/errors.md` § Controller pattern, `@rules/security.md` § 1. Input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. The executor loads only these sections and entries, plus the always-on reminders of section 5.
+- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@references/rules/errors.md` § Controller pattern, `@references/rules/security.md` § 1. Input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. A UI change also cites the `design-system.md` and `layout.md` sections it follows (e.g. `layout.md` § 8 Data table for a view with a data table). The executor loads only these sections and entries, plus the always-on reminders of section 5.
 - **Done when**: the `verification.md` §B items to read through for this sub-task, plus any specific check (e.g. "every signal of the view connected to a controller slot").
 - Size: one coherent change, usually 1 to 3 files. A sub-task never spans two features.
 
@@ -63,13 +63,13 @@ Each sub-task is a self-sufficient work order. The executor reads it, the design
 
 Derived by `/python-p4-architect` from the validated contract and solution design. Task order:
 
-1. **T1 - Foundations**: `requirements.txt` (every dependency of the contract, `@rules/config.md` § requirements.txt), `requirements-dev.txt` (`@rules/config.md` § requirements-dev.txt), `pyproject.toml` (`@rules/config.md` § pyproject.toml), `.gitignore` (`@rules/config.md` § `.gitignore`), `build.spec` and `scripts/build.ps1` if packaging (`@rules/config.md` § Windows packaging), application icon copied to `resources/icon.ico` if a `.ico` path is recorded in `01-scoping.md` or was given in Phase 3 (shell copy `Copy-Item -LiteralPath <path> -Destination resources/icon.ico`, never `Write`: binary file; not found = OS default icon, noted for the README), then the venv and `pip install -r requirements.txt -r requirements-dev.txt`. No source file yet: T1 is done when `pip install` exits 0.
-2. **T2 - Application core**: `config.py`, `models/exceptions.py`, `models/db.py` and `models/migrations.py` if DB, `utils/logger.py`, `utils/helpers.py`, `utils/styles.py`, `utils/icons.py`, `utils/a11y.py`, `utils/resource_path.py` if packaging, `views/base.py`, `views/overlays.py`, `views/toast_manager.py`, `views/sliding_underline.py` if the composition has tabs or horizontal navigation, `views/main_window.py` with the composition shell retained in `03-surfaces.md`, `resources/styles_light.qss` and `resources/styles_dark.qss` base rules (`@rules/qss.md`), the vendored Lucide SVGs the shell uses (`design-system.md` § 10; source: the npm `lucide-static` package or the official Lucide repository, each icon name verified at the source, never invented; no icon dependency in `requirements.txt`), i18n files if enabled (`@rules/i18n.md`), `main.py` with the strict init order of `@rules/mvc.md` § Main entry init order. After T2 the app starts with an empty shell.
-3. **Option tasks**, each its own parent task when on: Salesforce CLI (`models/sf_cli.py`, `controllers/org_manager_controller.py`, `views/org_manager_view.py`, `@rules/sf-cli.md`), splash screen (`views/splash_screen.py` and its `main.py` orchestration, `@rules/splash.md`).
-4. **One task per feature** of `05-solution-design.md` § 2, end to end, in dependency order, Must before Should before Could. Sub-tasks follow the layers: model, then view (with its QSS rules in both sheets and the Lucide SVGs it uses), then controller, then tests of the feature if tests are on (`@rules/tests.md`, mapping of `04-architect.md` § 3). A feature task adds to the shared files (`config.py`, the QSS sheets, `views/main_window.py`) without rewriting what an earlier task delivered.
-5. **Seed task** if DB ≠ none: `scripts/seed.py` (`@rules/db.md`).
+1. **T1 - Foundations**: `requirements.txt` (every dependency of the contract, `@references/rules/config.md` § requirements.txt), `requirements-dev.txt` (`@references/rules/config.md` § requirements-dev.txt), `pyproject.toml` (`@references/rules/config.md` § pyproject.toml), `.gitignore` (`@references/rules/config.md` § `.gitignore`), `build.spec` and `scripts/build.ps1` if packaging (`@references/rules/config.md` § Windows packaging), application icon copied to `resources/icon.ico` if a `.ico` path is recorded in `01-scoping.md` or was given in Phase 3 (shell copy `Copy-Item -LiteralPath <path> -Destination resources/icon.ico`, never `Write`: binary file; not found = OS default icon, noted for the README), then the venv and `pip install -r requirements.txt -r requirements-dev.txt`. No source file yet: T1 is done when `pip install` exits 0.
+2. **T2 - Application core**: `config.py`, `models/exceptions.py`, `models/db.py` and `models/migrations.py` if DB, `utils/logger.py`, `utils/helpers.py`, `utils/styles.py`, `utils/icons.py`, `utils/a11y.py`, `utils/resource_path.py` if packaging, `views/base.py`, `views/overlays.py`, `views/toast_manager.py`, `views/sliding_underline.py` if the composition has tabs or horizontal navigation, `views/main_window.py` with the composition shell retained in `03-surfaces.md`, `resources/styles_light.qss` and `resources/styles_dark.qss` base rules (`@references/rules/qss.md`), the vendored Lucide SVGs the shell uses (`design-system.md` § 10; source: the npm `lucide-static` package or the official Lucide repository, each icon name verified at the source, never invented; no icon dependency in `requirements.txt`), i18n files if enabled (`@references/rules/i18n.md`), `main.py` with the strict init order of `@references/rules/mvc.md` § Main entry init order. After T2 the app starts with an empty shell.
+3. **Option tasks**, each its own parent task when on: Salesforce CLI (`models/sf_cli.py`, `controllers/org_manager_controller.py`, `views/org_manager_view.py`, `@references/rules/sf-cli.md`), splash screen (`views/splash_screen.py` and its `main.py` orchestration, `@references/rules/splash.md`).
+4. **One task per feature** of `05-solution-design.md` § 2, end to end, in dependency order, Must before Should before Could. Sub-tasks follow the layers: model, then view (with its QSS rules in both sheets and the Lucide SVGs it uses), then controller, then tests of the feature if tests are on (`@references/rules/tests.md`, mapping of `04-architect.md` § 3). A feature task adds to the shared files (`config.py`, the QSS sheets, `views/main_window.py`) without rewriting what an earlier task delivered.
+5. **Seed task** if DB ≠ none: `scripts/seed.py` (`@references/rules/db.md`).
 
-Each parent task from T2 on leaves the project clean: `ruff check .`, `ruff format --check .` and `mypy .` pass at its end (quick verification, `@rules/verification.md` §A). The delivery files (README, generated `CLAUDE.md`, `docs/release/CHANGELOG.md`, `.claude/settings.json`, S0) are written by `/python-p5-development` after the last task, outside the plan.
+Each parent task from T2 on leaves the project clean: `ruff check .`, `ruff format --check .` and `mypy .` pass at its end (quick verification, `@references/rules/verification.md` §A). The delivery files (README, generated `CLAUDE.md`, `docs/release/CHANGELOG.md`, `.claude/settings.json`, S0) are written by `/python-p5-development` after the last task, outside the plan.
 
 Always-on reminders the executor applies to every sub-task, without citation: PEP 8, type hints, docstrings, no unjustified `Any` or untyped public API, no `# TODO`, unjustified `pass` or placeholder, no hardcoded visual value in Python (documented `config.py` exceptions only), no library outside the contract.
 
@@ -95,7 +95,7 @@ Updated: YYYY-MM-DD
 ```
 
 - **Scope**: `feature` = the validated contract diff and the new design entry `05-solution-design.md` § 2 `F<n>`; `fix` = symptom and root cause; `refactor` = findings and the promise that behavior does not change.
-- **Changelog line**: the `[Unreleased]` category and the line the caller adds to `docs/release/CHANGELOG.md` (`@rules/versioning.md`).
+- **Changelog line**: the `[Unreleased]` category and the line the caller adds to `docs/release/CHANGELOG.md` (`@references/rules/versioning.md`).
 - **Reduced skeleton** for a very small fix (one file, no contract or design change): header, then four lines `Symptom`, `Cause`, `Fix`, `Verification`, one sub-task `T1.1`, and `## Blocked`.
 
 ## 7. Ticking
@@ -120,4 +120,4 @@ Resume: a plan with status `in-progress` or `blocked` restarts at its first unti
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: the plan exists in `docs/plans/` under the naming of section 1, its status is `done` at delivery, and every delivered file traces to a ticked sub-task.
+Detailed in `@references/rules/verification.md`. Key points: the plan exists in `docs/plans/` under the naming of section 1, its status is `done` at delivery, and every delivered file traces to a ticked sub-task.

@@ -20,7 +20,7 @@ python-app-generator/
     ├── sf-cli-reference/     # Catalogue commandes/flags sf v2 (chargé par section si intégration Salesforce)
     ├── agents/
     │   └── python-executor.md    # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
-    ├── rules/
+    ├── references/rules/
     │   ├── plan.md           # Plans docs/plans/ : nommage, format, ordre de travail, cochage, arrêts, reprise
     │   ├── mvc.md            # Séparation MVC, ordre d'init, ordre de livraison, nettoyage anomalies
     │   ├── qss.md            # Règles QSS, tokens light/dark, profondeur par le trait
@@ -71,7 +71,7 @@ python-app-generator/
 | **Specs persistées**          | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `05-solution-design.md` (dans la langue de l'utilisateur), puis le plan `docs/plans/000-create-<app>.md`. |
 | **Contrat = source de vérité**| `docs/specs/04-architect.md` relu par `/python-load-project`, `/python-show-contract`, `/python-add-feature`, `/python-refactor-code`. |
 | **Skills de maintenance**     | `python-trace-feature`, `python-add-feature`, `python-fix-issue`, `python-refactor-code`, `python-migrate-design`, `python-release`, `python-run-tests` avec arbres de décision et anti-patterns. |
-| **Vérification exécutable**   | `rules/verification.md` : ruff, mypy, pytest, smoke — échec bloquant.           |
+| **Vérification exécutable**   | `references/rules/verification.md` : ruff, mypy, pytest, smoke — échec bloquant.           |
 | **Mémoire native**            | `/python-save-memory` écrit dans la mémoire native Claude Code + `MEMORY.md`.            |
 
 ---
@@ -120,7 +120,7 @@ Fiche structurée, périmètre v1.0. Validation bloquante avant Phase 3. Écrit 
 
 Co-conception guidée. Questionnaire structurant (navigation horizontale ou verticale, organisation du contenu, formulaires et actions) appuyé sur le catalogue de patterns de `layout.md` §12 : topbar + onglets (défaut), sidebar verticale, barre de menus (`QMenuBar`), master-detail (`QSplitter`). Puis proposition sur mesure, composition librement amendable, et questions de détail (position des onglets, drawer/modale, 6 positions de toasts, splash screen). Validation bloquante. Écrit `docs/specs/03-surfaces.md`.
 
-> **Splash screen (opt-in)** : question Oui/Non (Oui recommandé). Si Oui, `QSplashScreen` affiché au démarrage jusqu'à ce que la fenêtre principale soit prête, suivant le design system (skin par le trait, palette, dark mode). Il affiche l'icône de l'app si définie (Phase 1) ; sinon, un chemin d'icône optionnel est demandé en Phase 3, à défaut le splash montre le nom de l'app. Couleurs du splash dans `config.py` (`SPLASH_COLORS`), 2e exception QSS documentée comme `ICON_COLORS`. Durée minimale configurable (`SPLASH_MIN_DURATION_MS`). Détail : `rules/splash.md`.
+> **Splash screen (opt-in)** : question Oui/Non (Oui recommandé). Si Oui, `QSplashScreen` affiché au démarrage jusqu'à ce que la fenêtre principale soit prête, suivant le design system (skin par le trait, palette, dark mode). Il affiche l'icône de l'app si définie (Phase 1) ; sinon, un chemin d'icône optionnel est demandé en Phase 3, à défaut le splash montre le nom de l'app. Couleurs du splash dans `config.py` (`SPLASH_COLORS`), 2e exception QSS documentée comme `ICON_COLORS`. Durée minimale configurable (`SPLASH_MIN_DURATION_MS`). Détail : `references/rules/splash.md`.
 
 ### Phase 4 — Architect
 
@@ -128,7 +128,7 @@ Arborescence + rôle de chaque fichier + tableau tokens → QSS + mapping source
 
 ### Phase 5 — Development
 
-Le plan est exécuté tâche par tâche par le sous-agent `python-executor` (Sonnet), qui suit chaque sous-tâche à la lettre et coche au fur et à mesure. Annonce `Tâche N/[total] - [titre]`. Enchaînement automatique, arrêt seulement sur blocage (échec après 2 tentatives, écart au contrat, hypothèse métier, environnement manquant). Vérification rapide (ruff, mypy) à chaque tâche, complète en fin de plan (`rules/verification.md`). Puis fichiers de livraison : README, `CLAUDE.md`, changelog, `settings.json`, session S0.
+Le plan est exécuté tâche par tâche par le sous-agent `python-executor` (Sonnet), qui suit chaque sous-tâche à la lettre et coche au fur et à mesure. Annonce `Tâche N/[total] - [titre]`. Enchaînement automatique, arrêt seulement sur blocage (échec après 2 tentatives, écart au contrat, hypothèse métier, environnement manquant). Vérification rapide (ruff, mypy) à chaque tâche, complète en fin de plan (`references/rules/verification.md`). Puis fichiers de livraison : README, `CLAUDE.md`, changelog, `settings.json`, session S0.
 
 ---
 
@@ -169,7 +169,7 @@ Claude lit `docs/specs/04-architect.md` (priorité), sinon le README, sinon le c
 
 ## Vérification exécutable
 
-`rules/verification.md` est la source unique. Commandes (échec bloquant quand l'environnement le permet) :
+`references/rules/verification.md` est la source unique. Commandes (échec bloquant quand l'environnement le permet) :
 
 ```bash
 python -m venv .venv ; .venv\Scripts\activate
@@ -187,7 +187,7 @@ python main.py                         # smoke launch
 
 ## Sécurité
 
-`rules/security.md` est non négociable et appliqué à 100% : entrées validées dans les modèles ; SQL 100% paramétré ; secrets uniquement dans le trousseau OS (`keyring`, jamais en clair) ; chemins utilisateur résolus et confinés (pas de traversée) ; aucun `shell=True` / `eval` / `exec` sur une entrée non fiable. `/python-fix-issue` et `/python-add-feature` y renvoient.
+`references/rules/security.md` est non négociable et appliqué à 100% : entrées validées dans les modèles ; SQL 100% paramétré ; secrets uniquement dans le trousseau OS (`keyring`, jamais en clair) ; chemins utilisateur résolus et confinés (pas de traversée) ; aucun `shell=True` / `eval` / `exec` sur une entrée non fiable. `/python-fix-issue` et `/python-add-feature` y renvoient.
 
 ---
 
@@ -251,7 +251,7 @@ tests/                             # Miroir de la structure source
 
 ### Versioning & changelog
 
-Chaque app générée porte une version SemVer et un changelog `docs/release/CHANGELOG.md` (format Keep a Changelog, rédigé en anglais). Les skills de maintenance (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulent leurs entrées sous `## [Unreleased]` ; `/python-release` les fige en un bloc de version daté et incrémente la source de version (`config.py` `APP_VERSION`, source unique). La version n'est jamais incrémentée en silence. Voir `rules/versioning.md`.
+Chaque app générée porte une version SemVer et un changelog `docs/release/CHANGELOG.md` (format Keep a Changelog, rédigé en anglais). Les skills de maintenance (`add-feature`, `fix-issue`, `refactor-code`, `migrate-design`) accumulent leurs entrées sous `## [Unreleased]` ; `/python-release` les fige en un bloc de version daté et incrémente la source de version (`config.py` `APP_VERSION`, source unique). La version n'est jamais incrémentée en silence. Voir `references/rules/versioning.md`.
 
 ---
 
