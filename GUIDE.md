@@ -16,6 +16,7 @@ python-app-generator/
 └── .claude/
     ├── design-system.md      # Référence visuelle contraignante (v2.1) — source de vérité unique
     ├── layout.md             # Cadre layout d'accompagnement (v4.2) — catalogue de patterns + composition par défaut + 6 positions de toasts
+    ├── standards/            # Catalogue de standards officiels (INDEX + un fichier par sujet, URL et date par entrée), cité par entrée dans les plans ; les rules gagnent
     ├── sf-cli-reference/     # Catalogue commandes/flags sf v2 (chargé par section si intégration Salesforce)
     ├── agents/
     │   └── python-executor.md    # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
@@ -203,20 +204,20 @@ Après correction (`/python-fix-issue` ou Phase 5), Claude produit un bilan de n
 | Commande                | Modèle | Action                                               |
 | ----------------------- | ------ | ---------------------------------------------------- |
 | `/python-app`           | Haiku  | Menu démarrage / reprise / maintenance               |
-| `/python-p1-scoping`       | Sonnet | Scoping — 8 questions + couleur (HSL)                |
+| `/python-p1-scoping`       | Opus   | Scoping - 8 questions + couleur (HSL)                |
 | `/python-p2-featuring`       | Opus   | Fiche besoins                                        |
 | `/python-p3-surfaces`        | Sonnet | Proposition layout + personnalisation                |
 | `/python-p4-architect`       | Opus   | Contrat + solution design verrouillés, plan          |
 | `/python-p5-development` | Sonnet | Exécution du plan (agent executor) + livraison       |
 | `/python-add-feature`          | Opus   | Concevoir et planifier une feature, l'executor code  |
 | `/python-trace-feature`              | Sonnet | Tracer une fonctionnalité à travers les couches      |
-| `/python-fix-issue`                  | Sonnet | Corriger un bug — cause racine                       |
-| `/python-refactor-code`             | Sonnet | Restructurer sous validation                         |
+| `/python-fix-issue`                  | Opus   | Corriger un bug - cause racine                       |
+| `/python-refactor-code`             | Opus   | Restructurer sous validation                         |
 | `/python-migrate-design`            | Sonnet | Convertir une app v1.x vers le design system v2.1    |
-| `/python-release`                   | Sonnet | Figer une version SemVer depuis le changelog cumulé  |
-| `/python-run-tests`                 | Sonnet | Vérification exécutable                               |
+| `/python-release`                   | Haiku  | Figer une version SemVer depuis le changelog cumulé  |
+| `/python-run-tests`                 | Haiku  | Vérification exécutable                               |
 | `/python-load-project`       | Sonnet | Charger un projet existant                           |
-| `/python-generate-readme`      | Sonnet | Générer README.md d'un projet existant               |
+| `/python-generate-readme`      | Haiku  | Générer README.md d'un projet existant               |
 | `/python-save-session`              | Haiku  | Sauvegarder la session                               |
 | `/python-show-state`               | Haiku  | État courant                                         |
 | `/python-show-contract`              | Haiku  | Contrat architectural validé                         |

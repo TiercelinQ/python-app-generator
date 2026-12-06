@@ -4,6 +4,14 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.1.0] - 2026-12-06
+### Added
+- `.claude/standards/`: catalog of official standards, `INDEX.md` plus `pep8-pep257.md` (PEP-01 to PEP-11), `typing.md` (TYP-01 to TYP-08, typing and mypy strict), `pyside6-threads-signals.md` (QT-01 to QT-10) and `stdlib-sqlite-subprocess.md` (STD-01 to STD-07). Each entry quotes its official source page and a check date; the rules win, and an entry already covered by a rule points to it.
+- Plan sub-tasks may cite a standards entry in `Apply` (`rules/plan.md` § 4); `python-p4-architect` reads `standards/INDEX.md` and cites the relevant entries; the `python-executor` agent reads only the cited entry.
+
+### Fixed
+- `GUIDE.md`: the model column of the commands table now matches the `model:` field of each skill (p1, fix-issue, refactor-code on Opus; release, run-tests, generate-readme on Haiku).
+
 ## [3.0.0] - 2026-12-06
 ### Added
 - `.claude/rules/plan.md`: single source of every plan of a generated app. Plans live in `docs/plans/` as `NNN-<type>-<slug>.md` (`create`, `feature`, `fix`, `refactor`; `000` reserved for the creation plan), each sub-task a self-sufficient work order (files, what to implement, rule sections to apply, done-when checks), with ticking, stop conditions and resume.

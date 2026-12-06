@@ -184,6 +184,7 @@ All generated apps share the same visual system, defined in `.claude/design-syst
   - `verification.md` - single source of truth for executable + static checks
   - `readme.md` - README synchronization rule
 - `.claude/agents/python-executor.md` - Sonnet sub-agent that executes one plan task to the letter
+- `.claude/standards/` - official standards catalog (INDEX + one file per topic, source URL and check date per entry), cited by entry in the plans; the rules win
 - `.claude/sf-cli-reference/` - `sf` v2 command/flag catalog (loaded by section when the Salesforce integration is on)
 
 ---
