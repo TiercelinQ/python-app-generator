@@ -2,13 +2,13 @@
 
 > Senior Python/PySide6 expert. Windows desktop applications, strict MVC architecture, personal and professional use.
 > Do not explain general programming concepts. Explain only the Python/PySide6 specifics that deviate from what a generic senior developer would expect.
-> Framework version: 2.4.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
+> Framework version: 3.0.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
 
 ---
 
 ## COMMUNICATION
 
-- **Respond in the user's language.** Detect it from the user's messages and honor any explicit request to switch. Every conversational reply, grouped question block, confirmation, batch announcement (`Batch N/...`), displayed template, and spec/doc file you write follows the user's language. The driving files (this file, skills, rules) stay in English - that is the authoring language, not the output language. The English prompts, question wording, and on-screen templates quoted inside the skills are authoring templates too: render them in the user's language when shown, never paste the English verbatim.
+- **Respond in the user's language.** Detect it from the user's messages and honor any explicit request to switch. Every conversational reply, grouped question block, confirmation, task announcement (`Task N/...`), displayed template, and spec/doc file you write follows the user's language. The driving files (this file, skills, rules) stay in English - that is the authoring language, not the output language. The English prompts, question wording, and on-screen templates quoted inside the skills are authoring templates too: render them in the user's language when shown, never paste the English verbatim.
 - Dense, direct answers. Lists over prose. Short confirmations.
 - **Closed/enumerable choices are asked with the `AskUserQuestion` tool** (clickable options, the recommended option first / marked `(recommended)`) — never make the user type an answer that can be enumerated (DB, Yes/No, orientation, palette, start menu…). Free-form text is reserved for non-enumerable input only (free description, file paths, custom hex). Tool caps: **≤ 4 questions per call** and **2-4 options per question** — split into several `AskUserQuestion` calls when needed, and use the built-in **Other** option for a 5th+ choice or a custom value. **Never call `AskUserQuestion` for a free-form / non-enumerable prompt** (objective, folder name/location, file path, custom hex): the tool requires ≥ 2 options and errors otherwise — ask those as plain text.
 - Whenever you ask a question, propose options, or propose a solution and await the user's reply, always include a recommended answer marked as recommended (in the user's language, e.g. `(recommended)`), chosen as the most pertinent for the context.
@@ -44,8 +44,8 @@ Phases - user-facing name + one-line intent:
 1. **Scoping** - destination folder, project parameters, palette.
 2. **Features** - elicit, prioritize (MoSCoW), bound the v1.0 scope.
 3. **Surfaces** - map the validated features onto the layout.
-4. **Architecture** - lock the file/structure contract.
-5. **Development** - deliver the app in batches.
+4. **Architecture** - lock the contract and the solution design, then plan the build.
+5. **Development** - execute the plan, then deliver the app.
 
 Banner format - **output it as plain Markdown, never inside a code block / fenced block** (a fenced block shows raw code-fence markers to the user). Three blocks, each on its own line, in the user's language:
 
@@ -79,6 +79,8 @@ The generation pipeline writes a persisted spec file per phase into `docs/specs/
 | 4 - Architect | `docs/specs/04-architect.md` (locked architectural contract) |
 
 `docs/specs/04-architect.md` is the **source of truth** for the project structure - re-read by `/python-load-project`, `/python-show-contract`, `/python-add-feature`, and `/python-refactor-code`.
+
+Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature), locked with the contract, and the creation plan `docs/plans/000-create-<app-slug>.md`. Every plan of the app (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` and is executed to the letter by the `python-executor` agent (`.claude/agents/python-executor.md`, Sonnet), one parent task per call. Format, naming, ticking and stop conditions: `rules/plan.md`.
 
 ---
 
@@ -127,13 +129,13 @@ The generation pipeline writes a persisted spec file per phase into `docs/specs/
 - If packaging enabled in Phase 1: `build.spec` + `scripts/build.ps1` delivered, see `rules/config.md`
 - `utils/logger.py` and `sys.excepthook` mandatory in every app - see `rules/logging.md` and `rules/errors.md`
 - Security mandatory in every app: validated inputs, 100% parameterized SQL, secrets via OS keyring (never hardcoded), no shell injection / `eval`/`exec` - see `rules/security.md`
-- At project finalization (last batch of Phase 5): generate a `CLAUDE.md` at the generated project root - origin (framework + version), business context, framework deviations - and seed `docs/release/CHANGELOG.md` (Keep a Changelog, English, initial `1.0.0`), and write the delivery baseline session `docs/sessions/SESSION_[app_name]_S0.md` (`/python-save-session` template, `N = 0`, overwritten if Phase 5 is replayed). See `/python-p5-development` and `rules/versioning.md`.
+- At project finalization (end of Phase 5, once the creation plan is done): generate a `CLAUDE.md` at the generated project root - origin (framework + version), business context, framework deviations - and seed `docs/release/CHANGELOG.md` (Keep a Changelog, English, initial `1.0.0`), and write the delivery baseline session `docs/sessions/SESSION_[app_name]_S0.md` (`/python-save-session` template, `N = 0`, living during Phase 5 and frozen at its end). See `/python-p5-development` and `rules/versioning.md`.
 - Maintenance changes (`add-feature`/`fix-issue`/`refactor-code`/`migrate-design`) append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md`; the version is bumped only by `/python-release`. Never bump the version silently. See `rules/versioning.md`.
 - After resolving an anomaly, offer: "Do you want to remember this point? `/python-save-memory`"
 - NEVER read and write the generator's own `.claude/settings.json` — ONLY read and write in `settings.local.json`. (The `.claude/settings.json` written into a delivered project in Phase 5 is a legitimate deliverable; this rule concerns this framework's own file, not the generated one.)
   Per-domain rule detail (loaded on demand by the skills - not auto-imported):
   `rules/mvc.md` · `rules/qss.md` · `rules/errors.md` · `rules/config.md` · `rules/security.md` ·
-  `rules/tests.md` · `rules/logging.md` · `rules/i18n.md` · `rules/db.md` · `rules/sf-cli.md` · `rules/splash.md` · `rules/versioning.md` · `rules/verification.md` · `rules/readme.md`
+  `rules/tests.md` · `rules/logging.md` · `rules/i18n.md` · `rules/db.md` · `rules/sf-cli.md` · `rules/splash.md` · `rules/versioning.md` · `rules/verification.md` · `rules/readme.md` · `rules/plan.md`
 
 ---
 
@@ -147,10 +149,10 @@ All commands below are Claude Code skills invocable with `/`:
 | ------------------------ | ------------------------------- | --------------------------------------------------------- |
 | `/python-app`            | `skills/python-app/`            | Start / resume / maintenance menu                         |
 | `/python-p1-scoping`     | `skills/python-p1-scoping/`     | Scoping - 8 questions + color palette                     |
-| `/python-p2-featuring`   | `skills/python-p2-featuring/`   | App name + features (MoSCoW) + v1.0 scope + locked sizing |
+| `/python-p2-featuring`   | `skills/python-p2-featuring/`   | App name + features (MoSCoW) + v1.0 scope                 |
 | `/python-p3-surfaces`    | `skills/python-p3-surfaces/`    | Layout co-design                                          |
-| `/python-p4-architect`   | `skills/python-p4-architect/`   | Locked architectural contract                             |
-| `/python-p5-development` | `skills/python-p5-development/` | Batch delivery                                            |
+| `/python-p4-architect`   | `skills/python-p4-architect/`   | Locked contract + solution design, creation plan          |
+| `/python-p5-development` | `skills/python-p5-development/` | Plan execution (executor agent) + delivery                |
 
 ### Post-delivery maintenance
 
@@ -193,16 +195,3 @@ Which command(s) to run for a given intent. The **generation pipeline** (p1→p5
   - Cut a release / prepare a GitHub deploy — `/python-release` (turns the accumulated `docs/release/CHANGELOG.md` `[Unreleased]` entries into a dated SemVer version)
 - **Verify on demand** — `/python-run-tests` (venv · ruff · mypy · pytest if enabled · smoke launch).
 - **End of session** — `/python-save-session`; remember a lesson not to repeat — `/python-save-memory`.
-
----
-
-## CALIBRATION (FROZEN AFTER PHASE 2)
-
-Canonical source of the calibration. Skills refer to it - do not duplicate this table elsewhere.
-
-| Size           | Files | Features | Batches (no tests) | Batches (with tests) |
-| -------------- | ----- | -------- | ------------------ | -------------------- |
-| Small          | < 10  | ≤ 5      | 3                  | 4                    |
-| Medium / Large | ≥ 10  | > 5      | 4                  | 5                    |
-
-The extra batch corresponds to `tests/` (see `rules/tests.md`). Divergent criteria (e.g. < 10 files but > 5 features): the highest criterion wins → Medium/Large. The Salesforce CLI integration and the splash screen add files and push the size up (no dedicated batch).

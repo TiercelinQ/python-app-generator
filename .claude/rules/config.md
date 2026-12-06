@@ -189,7 +189,7 @@ Loose versions (`>=`), pinned to the minimum version validated in Phase 1. Icons
 
 ## requirements-dev.txt (always)
 
-Delivered in the last application batch: `ruff` and `mypy` always (the `verification.md §A` checks and the delivered `Stop` hook need them); the `pytest` lines only if tests are enabled in Phase 1; `pyinstaller` if packaging is enabled (table above).
+Delivered by plan task T1 (`@rules/plan.md` § 5): `ruff` and `mypy` always (the `verification.md §A` checks and the delivered `Stop` hook need them); the `pytest` lines only if tests are enabled in Phase 1; `pyinstaller` if packaging is enabled (table above).
 
 ```
 pytest>=8.0.0,<9.0.0
@@ -212,7 +212,7 @@ See `@rules/tests.md` for the test structure.
 
 ## pyproject.toml — tooling configuration
 
-Delivered in the last application batch:
+Delivered by plan task T1 (`@rules/plan.md` § 5):
 
 ```toml
 [tool.ruff]
@@ -279,7 +279,7 @@ Summary — detail in `@rules/errors.md`.
 
 ## Windows packaging (.exe) — opt-in in Phase 1
 
-If packaging = Yes, the last application batch delivers `build.spec` + `scripts/build.ps1` (no extra batch). Tool: `pyinstaller>=6.15.0` (added to `requirements-dev.txt`).
+If packaging = Yes, plan task T1 delivers `build.spec` + `scripts/build.ps1`. Tool: `pyinstaller>=6.15.0` (added to `requirements-dev.txt`).
 
 ```bash
 pyinstaller --onefile --windowed --name [AppName] main.py ^
@@ -303,7 +303,7 @@ Details:
 
 ## `.gitignore`
 
-Delivered at the project root in the last batch (`@rules/mvc.md` batch table · `/python-p5-development`). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Python build additions on top:
+Delivered at the project root by plan task T1 (`@rules/plan.md` § 5). Single source of truth for what stays out of the repo. Comments in English (the authoring language). Socle common to every stack + the Python build additions on top:
 
 ```gitignore
 # --- Python: bytecode, build, env ------------------------------------------

@@ -6,12 +6,11 @@ Conditional — enabled if Phase 1 tests = `Yes`.
 
 If enabled:
 - `tests/` folder mandatory in the architectural contract (Phase 4).
-- Dedicated extra batch in Phase 5 (Small: 4 batches · Medium/Large: 5 batches).
+- In the creation plan (`@rules/plan.md` § 5): `requirements-dev.txt` with pytest and pytest-qt in T1, then a tests sub-task in each feature task (the tests listed in its solution design entry).
 - `requirements-dev.txt` mandatory.
 
 If disabled:
-- No `tests/` folder, no extra batch.
-- Batch count unchanged (Small: 3 · Medium/Large: 4).
+- No `tests/` folder, no tests sub-task in the plan.
 
 ---
 

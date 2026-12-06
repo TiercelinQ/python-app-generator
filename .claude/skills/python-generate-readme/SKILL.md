@@ -1,8 +1,8 @@
 ---
 name: python-generate-readme
 description: Analyze the specs and source of an existing Python/PySide6 project and generate its README.md (objective, features, stack, tree, conventions, installation). Invoke from the target project root.
-model: claude-sonnet-5-5
-effort: low
+model: claude-haiku-5-5
+effort: high
 ---
 
 # /python-generate-readme — Generate the README.md

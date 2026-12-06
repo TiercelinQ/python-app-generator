@@ -1,6 +1,6 @@
 # Verification rules — single source of truth
 
-> Centralized, reusable verification for the whole framework. Referenced by `/python-p5-development`, `/python-add-feature`, `/python-fix-issue`, `/python-refactor-code`, `/python-migrate-design`, `/python-release`, `/python-load-project`, and `/python-run-tests` — never duplicated in those skills.
+> Centralized, reusable verification for the whole framework. Referenced by `/python-p5-development`, `/python-add-feature`, `/python-fix-issue`, `/python-refactor-code`, `/python-migrate-design`, `/python-release`, `/python-load-project`, and `/python-run-tests`, and by the `python-executor` agent - never duplicated in those skills.
 > Two parts: **executable verification** (run real commands) and **static integrity** (read the code). Run silently; report only on a discrepancy.
 
 ---
@@ -19,6 +19,15 @@ pytest                                            # ONLY if tests enabled in Pha
 python main.py                                    # smoke launch (manual — confirm no startup crash)
 ```
 
+### Quick and full verification
+
+| Level | Commands | When |
+| ----- | -------- | ---- |
+| Quick | `ruff check .` + `ruff format --check .` + `mypy .` | End of every parent task of a plan, from T2 of the creation plan on (`@rules/plan.md`). Blocking. |
+| Full | venv + `pip install -r requirements.txt -r requirements-dev.txt`, `ruff check .`, `ruff format --check .`, `mypy .`, `pytest` (if tests), `python main.py` (smoke launch) | End of a plan, and right after a parent task that touches the dependencies or the tooling configuration (`requirements*.txt`, `pyproject.toml`, `build.spec`). T1 of the creation plan runs the venv and `pip install` only. |
+
+Cadence inside a plan: the static read-through of §B after every sub-task (items 1 to 8 and the matching per-domain checks), the quick verification at the end of every parent task, the full verification as above. Outside a plan (`/python-run-tests`, release), run the full verification.
+
 Rules:
 - A non-zero exit or any reported error is a failure → fix the root cause, do not silence the rule. Re-run until clean.
 - **`pytest`**: run only if `tests/` exists (Phase 1 tests = Yes). **Do not create a test suite if the project has none** — the default verification is ruff + mypy + smoke launch.
@@ -31,7 +40,7 @@ Rules:
 
 ## B. Static integrity (read the code)
 
-### Every batch / every change
+### Every sub-task / every change
 1. Valid Python syntax.
 2. Imports: all used, none missing, MVC separation respected (Controller → Model + View; never Model → View).
 3. MVC responsibilities respected (zero business logic in view/controller, zero UI in model). See `@rules/mvc.md` anti-patterns.
@@ -41,13 +50,14 @@ Rules:
 7. Errors: business exceptions raised in models, caught in controllers, surfaced via `show_toast`; no `QMessageBox`/inline banner; `sys.excepthook` installed. See `@rules/errors.md`.
 8. Security: no hardcoded secret; SQL 100% parameterized; user paths resolved + bounded; no `shell=True`/`eval`/`exec` on untrusted input. See `@rules/security.md`.
 
-### Last batch only — cross-file
+### End of plan only - cross-file
 9. All inter-layer imports resolved.
 10. Signals/slots consistent (every connected signal has a slot, every slot is connected).
-11. Architectural contract (`docs/specs/04-architect.md`) respected — every file matches the locked contract, or a declared+validated deviation exists.
+11. Architectural contract (`docs/specs/04-architect.md`) respected - every file matches the locked contract, or a declared+validated deviation exists. Same for the solution design (`docs/specs/05-solution-design.md`): every signature, input validation, error case and toast matches it.
 12. Zero hardcoded visual value in Python; `README.md` generated and complete.
 13. `docs/release/CHANGELOG.md` present, Keep a Changelog-shaped (English), and its top released version equals `config.py` `APP_VERSION`. See `@rules/versioning.md`.
 14. `.gitignore` present at the project root and correct (`@rules/config.md` `## .gitignore`): ignores the Python build outputs (`__pycache__/`, `*.py[cod]`, `.venv/`, `venv/`, the anchored `/dist/` + `/build/`, `*.egg-info/`), `.env`, the anchored app runtime data (`/data/`, `/logs/`, `/preferences.json`), `tasks/`, `.claude/settings.local.json` + `.claude/agent-memory/`, and `docs/specs/`; **never** ignores `docs/release/CHANGELOG.md`, `.claude/settings.json`, the generated `CLAUDE.md`, `tests/`, or `scripts/`. Verify with `git add -A` + `git status`, not only `git check-ignore` (the negation rules mislead it).
+15. The plan being executed (`docs/plans/`, `@rules/plan.md`) has every box ticked, an empty `Blocked` section and `Status: done`; every delivered file traces to a ticked sub-task.
 
 ### Per-domain (conditional — see the matching rule for detail)
 - **DB** (`@rules/db.md`): `models/db.py` + `models/migrations.py` present and called in `main.py` before the MainWindow; `config.DB_SCHEMA_VERSION` == `max(MIGRATIONS.keys())`; no `connect` outside `db.py`; SQL 100% parameterized.

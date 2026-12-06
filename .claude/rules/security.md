@@ -36,7 +36,7 @@ Applied to 100% of generated applications. Any deviation requires the contract d
 
 - Only libraries validated in Phase 1. Pin minimum versions (`@rules/config.md`).
 - No remote code download at runtime; everything ships via `requirements.txt`.
-- `pip-audit` (the PyPA dependency-vulnerability check) mentioned in the last batch instructions — installable via `requirements-dev.txt` or `pipx`; same role as `npm audit` on the npm stacks.
+- `pip-audit` (the PyPA dependency-vulnerability check) mentioned in the install instructions of the README - installable via `requirements-dev.txt` or `pipx`; same role as `npm audit` on the npm stacks.
 
 ## Anti-patterns — what NOT to do
 

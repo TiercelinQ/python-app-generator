@@ -4,6 +4,21 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.0.0] - 2026-12-06
+### Added
+- `.claude/rules/plan.md`: single source of every plan of a generated app. Plans live in `docs/plans/` as `NNN-<type>-<slug>.md` (`create`, `feature`, `fix`, `refactor`; `000` reserved for the creation plan), each sub-task a self-sufficient work order (files, what to implement, rule sections to apply, done-when checks), with ticking, stop conditions and resume.
+- `.claude/agents/python-executor.md`: Sonnet sub-agent that executes one parent task of a validated plan to the letter, ticks each sub-task, runs the quick verification and reports; it never guesses a missing decision, it stops.
+- `python-p4-architect` writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature: components, signatures, inputs and validation, error cases and toasts, data flow, acceptance criteria, tests), locked with the contract, then derives the creation plan `docs/plans/000-create-<app-slug>.md`. Two blocking validations: contract + solution design, then plan.
+- `check-contract.mjs` reports a missing `05-solution-design.md` or a missing section 1, section 2 or feature entry.
+- `verification.md` §A classifies the commands as quick (ruff + format check + mypy) or full, with their cadence inside a plan; §B checks the solution design and the plan at the end of the plan.
+
+### Changed
+- **BREAKING:** batches and calibration are removed (`## CALIBRATION`, the batch tables of `rules/mvc.md`, the tests batch, `Batch N/[total]`). The creation plan runs T1 foundations (`requirements*.txt`, `pyproject.toml`, venv and `pip install`), T2 application core, option tasks, then one task per feature end to end with its tests sub-task.
+- `python-p5-development` runs the creation plan through the executor (one call per parent task, no pause, stop only on a blocking condition), then writes the delivery files. The detail it carried moved to the rules: `main.py` init order to `rules/mvc.md` § Main entry init order, foundations and options to `rules/plan.md` § 5.
+- `python-add-feature` moves to Opus and designs only: contract diff, design entry in `05`, feature plan, then the executor writes the code. `python-fix-issue` and `python-refactor-code` write a fix or refactor plan and delegate the code to the executor.
+- S0 is living: created at the start of Phase 5, rewritten at each new element and each stop, frozen at delivery; Phase 5 resumes from it instead of overwriting it. `python-save-session` template rewritten (active plan and progress, plans list, validated deviations, no calibration); `python-show-state`, `python-load-project` and `python-app` read `docs/plans/`.
+- `python-p1-scoping` and `python-p2-featuring` no longer announce a calibration.
+
 ## [2.4.0] - 2026-12-05
 ### Added
 - `.claude/scripts/write-delivery-files.mjs` and `.claude/templates/delivery/settings.delivered.json`: Phase 5 writes the delivered `.claude/settings.json` from the template (`--sf` adds `Bash(sf:*)`) instead of copying a JSON block from the skill. Tested on fixtures only.

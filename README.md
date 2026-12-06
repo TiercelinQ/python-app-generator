@@ -13,12 +13,12 @@ Unified edition: the full generation pipeline **plus** post-delivery maintenance
 A structured prompt system that generates complete, production-ready PySide6 desktop applications through a 5-phase cycle, then maintains them:
 
 1. **Scoping** - 8 questions (objective, DB, prefs, i18n, tests, icon, packaging, Salesforce CLI opt-in) + color palette (named or custom; accent + optional overrides, neutrals and semantics derived, WCAG AA check)
-2. **Featuring** - structured feature sheet, explicit out-of-scope, locked sizing
+2. **Featuring** - structured feature sheet, explicit out-of-scope
 3. **Surfaces** - topbar tabs, drawer/modal, toast position (6 positions), splash screen
-4. **Architect** - full file tree, QSS token table, source→test mapping - locked before any code is written
-5. **Development** - auto-chained batch delivery, seed script if a DB is used, dedicated test batch if opted-in
+4. **Architect** - full file tree, QSS token table, source→test mapping, solution design (app-wide + one entry per feature) - locked before any code is written - then the creation plan, validated
+5. **Development** - the plan executed task by task, to the letter, by the `python-executor` agent (Sonnet), seed script if a DB is used, tests written with each feature if opted-in
 
-Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `04-architect`); the contract is the source of truth.
+Each phase writes a spec in the user's language to `docs/specs/` (`01-scoping` … `05-solution-design`); the contract and the solution design are the source of truth. Every plan (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` (`.claude/rules/plan.md`).
 
 **Maintenance commands**: `/python-add-feature` (add a feature, contract-compliant — explicit contract-diff validation before writing), `/python-trace-feature` (trace behavior), `/python-fix-issue` (root-cause debugging with a decision tree), `/python-refactor-code` (validated, behavior-preserving), `/python-migrate-design` (convert a v1.x app to design system v2.1), `/python-release` (cut a SemVer release from the accumulated changelog), `/python-run-tests` (executable verification). Plus `/python-load-project` and `/python-generate-readme` to load/document existing apps.
 
@@ -77,10 +77,10 @@ Then in Claude Code:
 | ----------------------- | -------------------------------------------------- |
 | `/python-app`           | Start menu (4 entry points incl. maintenance)      |
 | `/python-p1-scoping`       | Scoping - 8 questions + color palette              |
-| `/python-p2-featuring`       | Featuring - requirements sheet + locked sizing     |
+| `/python-p2-featuring`       | Featuring - requirements sheet                     |
 | `/python-p3-surfaces`        | Surfaces - layout proposal + customization        |
-| `/python-p4-architect`       | Architect - locked architecture contract           |
-| `/python-p5-development` | Auto-chained batch delivery                        |
+| `/python-p4-architect`       | Architect - locked contract + solution design, plan |
+| `/python-p5-development` | Plan execution (executor agent) + delivery         |
 | `/python-add-feature`          | Add a feature to a shipped project (contract diff first) |
 | `/python-trace-feature`              | Trace a feature across the MVC layers              |
 | `/python-fix-issue`                  | Fix a bug - decision tree, root cause              |
@@ -107,9 +107,10 @@ my_app/
 ├── README.md
 ├── CLAUDE.md                      # Project identity (origin, business context, deviations)
 ├── .claude/settings.json          # Guardrails + verification hook (self-enforced app)
-├── docs/specs/                    # Generation specs (user's language): 01-scoping … 04-architect
+├── docs/specs/                    # Generation specs (user's language): 01-scoping … 05-solution-design
+├── docs/plans/                    # Creation and maintenance plans: NNN-<type>-<slug>.md
 ├── docs/release/CHANGELOG.md      # SemVer changelog (Keep a Changelog, English)
-├── docs/sessions/SESSION_<App>_S0.md  # Delivery baseline session (auto, end of Phase 5)
+├── docs/sessions/SESSION_<App>_S0.md  # Phase 5 session (auto: living during Phase 5, frozen at delivery)
 ├── models/
 │   ├── exceptions.py              # Named business exceptions
 │   ├── db.py                      # Single DB access point (if DB ≠ none)
@@ -178,9 +179,11 @@ All generated apps share the same visual system, defined in `.claude/design-syst
 - `.claude/layout.md` (v4.2) - layout companion (pattern catalog + proposed default composition) + 6 toast positions
 - `.claude/rules/` - domain rules:
   - `mvc.md` · `qss.md` · `errors.md` · `config.md` · `security.md`
+  - `plan.md` - plans in `docs/plans/`: naming, work-order format, ticking, stop conditions, resume
   - `tests.md` · `logging.md` · `i18n.md` · `db.md` · `sf-cli.md` (opt-in) · `splash.md` (opt-in) · `versioning.md`
   - `verification.md` - single source of truth for executable + static checks
   - `readme.md` - README synchronization rule
+- `.claude/agents/python-executor.md` - Sonnet sub-agent that executes one plan task to the letter
 - `.claude/sf-cli-reference/` - `sf` v2 command/flag catalog (loaded by section when the Salesforce integration is on)
 
 ---

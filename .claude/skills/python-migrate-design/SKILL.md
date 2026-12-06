@@ -2,7 +2,7 @@
 name: python-migrate-design
 description: Convert a Python/PySide6 app generated with design system v1.x to v2.1 — QSS tokens (accent-tinted neutrals, surface ladder, AA-darkened accent, derived semantics), icons (qtawesome → vendored Lucide SVGs), hover model, radius, sliding underline, accessibility behaviors — without changing any behavior. Proposed by /python-load-project when a legacy app is detected; runs only on explicit validation.
 model: claude-sonnet-5-5
-effort: medium
+effort: high
 ---
 
 # /python-migrate-design — Convert a v1.x app to design system v2.1
@@ -46,7 +46,7 @@ The project is loaded (`/python-load-project`) and detected on design system **v
 
 Present the plan (in the user's language): files touched, the icon mapping table (below) instantiated with the icons actually found, the palette decision, and the note that **no behavior changes** (no model, controller signal, or i18n edit). **→ Validation required before writing.**
 
-## Step 4 — Conversion (single batch, complete files)
+## Step 4 - Conversion (one pass, complete files)
 
 1. **QSS sheets** — full v2.1 rewrite of both sheets per `@rules/qss.md`: tinted neutrals with the surface ladder (`bg-panel`) + derived semantics (`danger-fill`) + pre-blended `disabled-*` and `overlay` as literal hex, `border-radius: 5px` (3px nested), rules selected by dynamic property (`variant`, `btnSize`, `role`, `tone`, `error`), neutral hover = border strengthening to `border-strong` (transparent 1px borders added so layout never shifts), control edge on `border-strong`, `pressed` = `bg-muted`, focus ring drawn inside the widget (`text` on filled buttons), topbar and menu bar on `bg-subtle`, drawer/dialog on `bg-elevated` with `border-strong`, statusbar `text-subtle` derived value, no pinned `font-family`, selected-tab border-bottom removed (the underline widget replaces it), `/* token : … */` comments updated.
 2. **`config.py`** — derived `PRIMARY_*` (`primary-600` AA-darkened)/`ON_PRIMARY`, `ICON_COLORS` rewritten with the derived values (+ `on-primary`), add `NATIVE_PALETTE`, `ICON_SM/MD/LG`, `ICON_STROKE = 1.75`, `ANIM_DEFAULT_MS = 160`, `ANIM_SLOW_MS = 240`, `ANIMATIONS_ENABLED = True` (read from `animations_enabled()` at startup); `SPLASH_COLORS` re-derived if the splash is on.

@@ -4,7 +4,7 @@
 //   --sf  adds "Bash(sf:*)" to the allow list (Salesforce CLI integration on).
 // Outputs: stdout = one "written <path>" line. An existing file is overwritten (Phase 5 replayed).
 // Exit codes: 0 file written, 4 invalid argument, missing root or missing template.
-// Command replaced: /python-p5-development, last batch, ".claude/settings.json" deliverable.
+// Command replaced: /python-p5-development, delivery files, ".claude/settings.json" deliverable.
 // Example: node .claude/scripts/write-delivery-files.mjs C:\projects\MyApp --sf
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

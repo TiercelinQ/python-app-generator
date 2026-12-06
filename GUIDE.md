@@ -8,7 +8,7 @@
 
 ```
 python-app-generator/
-├── CLAUDE.md                 # Instructions core (EN) · persona · communication FR · index commandes · calibrage
+├── CLAUDE.md                 # Instructions core (EN) · persona · communication FR · index commandes
 ├── GUIDE.md                  # Ce fichier
 ├── README.md                 # Présentation du repo GitHub (EN)
 ├── CHANGELOG.md              # Changelog du générateur (distinct de celui des apps générées)
@@ -17,8 +17,11 @@ python-app-generator/
     ├── design-system.md      # Référence visuelle contraignante (v2.1) — source de vérité unique
     ├── layout.md             # Cadre layout d'accompagnement (v4.2) — catalogue de patterns + composition par défaut + 6 positions de toasts
     ├── sf-cli-reference/     # Catalogue commandes/flags sf v2 (chargé par section si intégration Salesforce)
+    ├── agents/
+    │   └── python-executor.md    # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
     ├── rules/
-    │   ├── mvc.md            # Séparation MVC, livraison par lots, nettoyage anomalies
+    │   ├── plan.md           # Plans docs/plans/ : nommage, format, ordre de travail, cochage, arrêts, reprise
+    │   ├── mvc.md            # Séparation MVC, ordre d'init, ordre de livraison, nettoyage anomalies
     │   ├── qss.md            # Règles QSS, tokens light/dark, profondeur par le trait
     │   ├── errors.md         # Protocole erreurs, toasts, sys.excepthook
     │   ├── config.md         # config.py, requirements, packaging, dérivation couleurs HSL
@@ -34,10 +37,10 @@ python-app-generator/
     ├── skills/
     │   ├── python-app/              # Menu démarrage / reprise / maintenance (4 options)
     │   ├── python-p1-scoping/       # Scoping — 8 questions + couleur → docs/specs/01-scoping.md
-    │   ├── python-p2-featuring/     # Fiche besoins + calibrage figé → docs/specs/02-featuring.md
+    │   ├── python-p2-featuring/     # Fiche besoins → docs/specs/02-featuring.md
     │   ├── python-p3-surfaces/     # Proposition layout + personnalisation → docs/specs/03-surfaces.md
-    │   ├── python-p4-architect/     # Contrat architectural verrouillé → docs/specs/04-architect.md
-    │   ├── python-p5-development/   # Livraison par lots (enchaînement auto)
+    │   ├── python-p4-architect/     # Contrat + solution design verrouillés, plan de création → docs/specs/04, 05, docs/plans/000
+    │   ├── python-p5-development/   # Exécution du plan par l'executor, puis livraison
     │   ├── python-add-feature/      # Ajouter une feature à un projet livré (diff de contrat)
     │   ├── python-trace-feature/    # Tracer une fonctionnalité à travers les couches
     │   ├── python-fix-issue/        # Corriger un bug — arbre de décision, cause racine
@@ -64,7 +67,7 @@ python-app-generator/
 | Apport                        | Détail                                                                          |
 | ----------------------------- | ------------------------------------------------------------------------------- |
 | **Rôle par skill**            | Chaque skill ouvre sur un persona ciblé (Role / Goal / Deliverable).            |
-| **Specs persistées**          | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `04-architect.md` (dans la langue de l'utilisateur). |
+| **Specs persistées**          | Phases 1→4 écrivent `docs/specs/01-scoping.md` … `05-solution-design.md` (dans la langue de l'utilisateur), puis le plan `docs/plans/000-create-<app>.md`. |
 | **Contrat = source de vérité**| `docs/specs/04-architect.md` relu par `/python-load-project`, `/python-show-contract`, `/python-add-feature`, `/python-refactor-code`. |
 | **Skills de maintenance**     | `python-trace-feature`, `python-add-feature`, `python-fix-issue`, `python-refactor-code`, `python-migrate-design`, `python-release`, `python-run-tests` avec arbres de décision et anti-patterns. |
 | **Vérification exécutable**   | `rules/verification.md` : ruff, mypy, pytest, smoke — échec bloquant.           |
@@ -106,18 +109,11 @@ Sans cette activation, `/python-save-memory` formule les notes mais ne les persi
 
 8 questions en un seul bloc : objectif · base de données (SQLite / PostgreSQL / JSON / CSV / aucune) · préférences persistantes · i18n FR/EN · tests (pytest + pytest-qt) · icône `.ico` · packaging .exe (PyInstaller) · intégration Salesforce CLI (opt-in `sf` v2 ; défaut recommandé à Yes si l'objectif mentionne Salesforce). Puis choix de la **palette** : un accent obligatoire + jusqu'à 4 rôles optionnels (fond principal, fond secondaire, texte, détails) en override. Tout le reste est dérivé de l'accent : neutres teintés (les deux thèmes), stops d'accent, couleurs sémantiques harmonisées vers l'accent (info = accent). Palette « Steel Blue » par défaut + 5 palettes nommées (Teal, Forest, Slate, Amber, Ruby) + palette personnalisée ; contrôle de contraste WCAG AA (averti, non bloquant), y compris sur les paires sémantiques dérivées.
 
-Calibrage **provisoire** annoncé (figé après Phase 2) :
-
-| Taille        | Lots (sans tests) | Lots (avec tests) |
-| ------------- | ----------------- | ----------------- |
-| Petit         | 3                 | 4                 |
-| Moyen / Grand | 4                 | 5                 |
-
 Écrit `docs/specs/01-scoping.md`.
 
 ### Phase 2 — Featuring
 
-Fiche structurée + calibrage **confirmé** à partir du compte réel. Validation bloquante avant Phase 3. Écrit `docs/specs/02-featuring.md`.
+Fiche structurée, périmètre v1.0. Validation bloquante avant Phase 3. Écrit `docs/specs/02-featuring.md`.
 
 ### Phase 3 — Surfaces
 
@@ -127,11 +123,11 @@ Co-conception guidée. Questionnaire structurant (navigation horizontale ou vert
 
 ### Phase 4 — Architect
 
-Arborescence + rôle de chaque fichier + tableau tokens → QSS + mapping source→test. **Verrouillé après validation.** Écrit `docs/specs/04-architect.md` (source de vérité).
+Arborescence + rôle de chaque fichier + tableau tokens → QSS + mapping source→test, puis le **solution design** : design applicatif et une fiche par fonctionnalité (signatures, entrées et validation, exceptions et toasts, flux, tests). Contrat et design **verrouillés après validation**, écrits dans `docs/specs/04-architect.md` et `docs/specs/05-solution-design.md`. Puis le **plan de création** `docs/plans/000-create-<app>.md` (fondations, socle, une tâche par fonctionnalité, chaque sous-tâche est un ordre de travail complet), validé à part.
 
 ### Phase 5 — Development
 
-Claude crée les dossiers et écrit les fichiers directement sur le disque. Annonce `Lot N/[total] — [contenu]`. Enchaînement automatique. Découpage selon la table de `rules/mvc.md` (conditionnel tests). Dernier lot : instructions d'installation + `README.md` à la racine + `scripts/seed.py` (jeu de données cohérent si une base est présente). Vérification exécutable appliquée (`rules/verification.md`).
+Le plan est exécuté tâche par tâche par le sous-agent `python-executor` (Sonnet), qui suit chaque sous-tâche à la lettre et coche au fur et à mesure. Annonce `Tâche N/[total] - [titre]`. Enchaînement automatique, arrêt seulement sur blocage (échec après 2 tentatives, écart au contrat, hypothèse métier, environnement manquant). Vérification rapide (ruff, mypy) à chaque tâche, complète en fin de plan (`rules/verification.md`). Puis fichiers de livraison : README, `CLAUDE.md`, changelog, `settings.json`, session S0.
 
 ---
 
@@ -142,9 +138,9 @@ Claude crée les dossiers et écrit les fichiers directement sur le disque. Anno
 /python-app → 2     # reprendre : fournir le chemin du fichier SESSION
 ```
 
-La reprise est gérée par `/python-app` (option 2, ou bloc SESSION collé directement dans le message — reprise sans menu) : lecture complète du fichier SESSION, réponse `Resuming [APP_NAME] — [phase suivante] | Batch [X/total] | Open points: …`, puis enchaînement immédiat sans re-poser les questions résolues.
+La reprise est gérée par `/python-app` (option 2, ou bloc SESSION collé directement dans le message : reprise sans menu) : lecture complète du fichier SESSION, réponse `Resuming [APP_NAME] - [phase suivante] | Plan [NNN-type-slug] at [T<n>.<m>] ([cochées/total]) | Open points: …`, puis enchaînement immédiat sans re-poser les questions résolues.
 
-En fin de Phase 5, le générateur écrit automatiquement `docs/sessions/SESSION_[NomApp]_S0.md` : la session de référence de la livraison (écrasée si la Phase 5 est rejouée). Les `/python-save-session` manuels sont numérotés à partir de S1.
+Pendant la Phase 5, le générateur tient automatiquement `docs/sessions/SESSION_[NomApp]_S0.md` : créée au début, réécrite à chaque élément nouveau et à chaque arrêt, figée à la livraison. Une S0 non figée signale une exécution interrompue, que la Phase 5 reprend sans l'écraser. Les `/python-save-session` manuels sont numérotés à partir de S1.
 
 ---
 
@@ -208,11 +204,11 @@ Après correction (`/python-fix-issue` ou Phase 5), Claude produit un bilan de n
 | ----------------------- | ------ | ---------------------------------------------------- |
 | `/python-app`           | Haiku  | Menu démarrage / reprise / maintenance               |
 | `/python-p1-scoping`       | Sonnet | Scoping — 8 questions + couleur (HSL)                |
-| `/python-p2-featuring`       | Sonnet | Fiche besoins + calibrage figé                       |
+| `/python-p2-featuring`       | Opus   | Fiche besoins                                        |
 | `/python-p3-surfaces`        | Sonnet | Proposition layout + personnalisation                |
-| `/python-p4-architect`       | Sonnet | Contrat architectural verrouillé                     |
-| `/python-p5-development` | Sonnet | Livraison par lots — enchaînement automatique        |
-| `/python-add-feature`          | Sonnet | Ajouter une feature à un projet livré (diff)         |
+| `/python-p4-architect`       | Opus   | Contrat + solution design verrouillés, plan          |
+| `/python-p5-development` | Sonnet | Exécution du plan (agent executor) + livraison       |
+| `/python-add-feature`          | Opus   | Concevoir et planifier une feature, l'executor code  |
 | `/python-trace-feature`              | Sonnet | Tracer une fonctionnalité à travers les couches      |
 | `/python-fix-issue`                  | Sonnet | Corriger un bug — cause racine                       |
 | `/python-refactor-code`             | Sonnet | Restructurer sous validation                         |

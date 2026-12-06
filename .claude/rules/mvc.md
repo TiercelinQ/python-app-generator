@@ -17,7 +17,7 @@ requirements.txt           # Runtime dependencies (loose floors) - @rules/config
 requirements-dev.txt       # Always: ruff, mypy (+ pytest, pytest-qt if tests; pyinstaller if packaging) - @rules/config.md
 pyproject.toml             # ruff / mypy / pytest configuration - @rules/config.md
 build.spec                 # If packaging (Phase 1) - @rules/config.md
-.gitignore                 # Repo hygiene (delivered last batch) - @rules/config.md
+.gitignore                 # Repo hygiene (plan task T1) - @rules/config.md
 README.md
 docs/
 └── specs/                 # Generation specs (user's language): 01-scoping ... 04-architect
@@ -84,51 +84,13 @@ tests/                     # If tests enabled in Phase 1 — see @rules/tests.md
 - Generic conversion functions.
 - `animations_enabled()`: the OS "Show animations" probe read once at startup into `config.ANIMATIONS_ENABLED` (`design-system.md §6`); no PySide6, no business logic.
 
-## Batch delivery
+## Main entry init order
 
-### Without tests (Phase 1 tests = No)
+`main.py` follows this strict order: `setup_logging()` → single-instance lock via `QLockFile` (second instance → one-line message + exit before any write, `@rules/security.md §4`) → `run_migrations()` (if DB) → `QApplication` → `config.ANIMATIONS_ENABLED = animations_enabled()` → `apply_theme(app, theme)` from `utils/styles.py` (Fusion, color scheme, `QPalette`, complete sheet; `theme` = saved preference, else the OS theme, `@rules/qss.md`) → `app.setWindowIcon(...)` (if icon defined, `@rules/config.md`) → `install_translator(app)` (if i18n) → `create_splash(theme)` + `splash.show()` (if splash enabled) → `MainWindow` → `install_excepthook(window)` → center the window on the primary screen (`frame = window.frameGeometry(); frame.moveCenter(window.screen().availableGeometry().center()); window.move(frame.topLeft())`; a saved position from the persisted-position preference, when enabled, takes precedence over centering) → `window.show()` → `QTimer.singleShot(SPLASH_MIN_DURATION_MS, lambda: splash.finish(window))` (if splash) → `app.exec()`. See `@rules/splash.md`.
 
-**Small project (3 batches):**
+## Delivery order
 
-| Batch | Content                                                                          |
-| ----- | -------------------------------------------------------------------------------- |
-| 1     | `config.py` + `models/` (including `db.py` and `migrations.py` if DB)             |
-| 2     | `views/` + `controllers/`                                                         |
-| 3     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
-
-**Medium / Large project (4 batches):**
-
-| Batch | Content                                                                          |
-| ----- | -------------------------------------------------------------------------------- |
-| 1     | `config.py` + `models/` (including `db.py` and `migrations.py` if DB)             |
-| 2     | `views/`                                                                          |
-| 3     | `controllers/`                                                                   |
-| 4     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
-
-### With tests (Phase 1 tests = Yes)
-
-**Small project (4 batches):**
-
-| Batch | Content                                                                          |
-| ----- | -------------------------------------------------------------------------------- |
-| 1     | `config.py` + `models/`                                                          |
-| 2     | `views/` + `controllers/`                                                         |
-| 3     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
-| 4     | `tests/` + pytest instructions                                                   |
-
-**Medium / Large project (5 batches):**
-
-| Batch | Content                                                                          |
-| ----- | -------------------------------------------------------------------------------- |
-| 1     | `config.py` + `models/`                                                          |
-| 2     | `views/`                                                                          |
-| 3     | `controllers/`                                                                   |
-| 4     | `main.py` + `utils/` + `resources/styles_*.qss` + `requirements.txt` + `requirements-dev.txt` + `pyproject.toml` + `.gitignore` + instructions |
-| 5     | `tests/` + pytest instructions                                                   |
-
-> **Salesforce CLI integration (if Phase 1 = Yes)** — no dedicated batch. `sf_cli.py` (runner + helpers) ships in **Batch 1** with `config.py` + `models/`; `org_manager_view.py` ships with the views batch; `org_manager_controller.py` ships with the controllers batch. It counts toward the size (`## CALIBRATION` in `CLAUDE.md`). See `@rules/sf-cli.md`.
-
-> **Splash screen (if Phase 3 = Yes)** — no dedicated batch. `SPLASH_MIN_DURATION_MS` + `SPLASH_COLORS` ship in `config.py` (**Batch 1**); `views/splash_screen.py` ships with the views batch; the `main.py` orchestration ships in the last batch. It counts toward the size. See `@rules/splash.md`.
+Phase 5 delivers the tree above through the creation plan, not by layer: T1 foundations, T2 application core, one task per option (Salesforce CLI, splash screen), then one task per feature end to end (model, view + QSS rules + icons, controller, tests). Order, work-order anatomy and the place of each conditional file: `@rules/plan.md` § 5. Each file is delivered as a complete, self-contained block; tasks chain without confirmation.
 
 ### Content of the `utils/` folder
 
@@ -139,15 +101,7 @@ tests/                     # If tests enabled in Phase 1 — see @rules/tests.md
 - `utils/a11y.py` - `InertScope`, the focus-policy substitute for `inert` behind the drawer (`design-system.md §12`)
 - `utils/resource_path.py` — PyInstaller `sys._MEIPASS` helper (if packaging opt-in)
 
-> **Icons and theme (always)** — `utils/icons.py` and `utils/styles.py` ship with the `utils/` batch, `utils/a11y.py` too, and the vendored Lucide SVGs (`resources/icons/*.svg`, only the icons the app uses) ship with the resources batch (alongside `styles_*.qss`). `views/base.py` and `views/overlays.py` ship with the views batch; `views/sliding_underline.py` ships with the views batch when the retained composition has tabs / horizontal navigation. Item views that host widgets (sidebar, master list) use `FittedList` from `views/base.py`.
-
-### Format
-
-Announcement format: `Batch N/[total] — [content]`
-Each file delivered as a complete, self-contained block.
-**Automatic chaining** between batches — no confirmation requested.
-The user can interrupt at any time.
-If the user reports an anomaly after a batch: free invocation of any correction command.
+> **Icons and theme (always)** - `utils/icons.py`, `utils/styles.py`, `utils/a11y.py`, `views/base.py`, `views/overlays.py` and the vendored Lucide SVGs (`resources/icons/*.svg`, only the icons the app uses) are part of the application core (plan task T2); `views/sliding_underline.py` too when the retained composition has tabs / horizontal navigation. Item views that host widgets (sidebar, master list) use `FittedList` from `views/base.py`.
 
 ## Anti-patterns — what NOT to do (MVC)
 
@@ -177,4 +131,4 @@ Isolated fix on the affected file + its direct dependencies. Deliver the complet
 
 ## Integrity verification
 
-Detailed in `@rules/verification.md`. Key points: MVC responsibilities respected (zero business logic or data access in a view/controller, zero PySide6 widget in a model beyond `QObject`/`Signal`); imports unidirectional (Controller → Model + View, never Model → View); signals/slots consistent (every connected signal has a slot, every slot is connected); `utils/helpers.py` limited to pure functions (plus `animations_enabled()`); theme applied only through `utils/styles.py` `apply_theme`; shared constants promoted to `config.py`; architectural contract (`docs/specs/04-architect.md`) respected. Run silently every batch; cross-file checks on the last batch.
+Detailed in `@rules/verification.md`. Key points: MVC responsibilities respected (zero business logic or data access in a view/controller, zero PySide6 widget in a model beyond `QObject`/`Signal`); imports unidirectional (Controller → Model + View, never Model → View); signals/slots consistent (every connected signal has a slot, every slot is connected); `utils/helpers.py` limited to pure functions (plus `animations_enabled()`); theme applied only through `utils/styles.py` `apply_theme`; shared constants promoted to `config.py`; architectural contract (`docs/specs/04-architect.md`) respected. Run silently after every sub-task; cross-file checks at the end of the plan.
