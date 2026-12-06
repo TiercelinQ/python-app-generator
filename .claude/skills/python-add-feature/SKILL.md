@@ -1,19 +1,22 @@
 ---
 name: python-add-feature
 description: Add a feature to an existing project while respecting the locked architectural contract. Invoke from the target project root, after /python-load-project or on an already-loaded project.
-model: sonnet
+model: claude-sonnet-5-5
 effort: high
 ---
 
 # /python-add-feature — Add a feature to a delivered project
 
 ## Role
+
 Senior PySide6 developer working on an existing, contracted codebase.
 
 ## Goal
+
 Add the requested feature end-to-end, contract-compliant, after an explicit contract-diff validation, without scope creep.
 
 ## Deliverable
+
 The created/modified files on disk (one batch) + an updated `docs/specs/04-architect.md` if the structure changed.
 
 ---
@@ -46,6 +49,7 @@ Mark a `(recommended)` option for each closed question, inferred from the existi
 ## Step 2 — In-contract OR deviation
 
 Decide before writing anything:
+
 - **In-contract** — a new entity or an extension within the MVC split (`model + view + controller`), a new styled widget with its rules in both QSS sheets, a DB change with its migration, a new non-secret `config.py` constant. Proceed to the diff as a straightforward addition.
 - **Deviation** — a new library/dependency, a second file for one entity beyond `model + view + controller`, a subprocess outside `models/sf_cli.py`, or anything the locked contract does not cover. **STOP → declare the deviation in the diff, explain why → wait for validation before writing.** Never exceed the contract silently. **The diff + validation IS the protocol.**
 
@@ -56,15 +60,19 @@ Produce (in the user's language):
 ## Contract diff — addition: [feature name]
 
 ### Created files
+
 [list]
 
 ### Modified files
+
 [list with nature: added method, added widget, added signal…]
 
 ### Created test files (if Q4 = Yes)
+
 [mirror list]
 
 ### Impact on design-system / layout
+
 [none | new component to respect within existing tokens]
 
 → Validation required before writing. Update `docs/specs/04-architect.md` once the diff is applied.
@@ -91,6 +99,7 @@ Deliver each created/modified file as a complete block. If tests requested: deli
 ## Step 5b — Changelog entry
 
 After the feature is delivered, append an entry under `## [Unreleased]` in `docs/release/CHANGELOG.md` (`@rules/versioning.md`) — **in English**, no version bump:
+
 - `### Added` — the new capability, one concise line (add a `### Changed` line too if it alters existing behavior).
 - If the change is backward-incompatible, mark it `**BREAKING:**` (drives a MAJOR at release).
 - If `docs/release/CHANGELOG.md` is absent (app predates the system), skip silently and suggest `/python-load-project` to initialize it.
@@ -102,6 +111,7 @@ Do **not** bump the version — that happens at `/python-release`. Mention it on
 If the user reports an anomaly after delivery, apply the `@rules/mvc.md` cleanup protocol then offer `/python-save-memory`.
 
 ## Anti-patterns — what NOT to do
+
 - **Do not** write anything not listed in the validated diff, or improve adjacent code.
 - **Do not** add a DB column without bumping `DB_SCHEMA_VERSION` + a `MIGRATIONS` entry.
 - **Do not** add a styled widget without rules in BOTH `styles_*.qss`.
@@ -112,6 +122,7 @@ If the user reports an anomaly after delivery, apply the `@rules/mvc.md` cleanup
 Apply `@rules/verification.md`. Key points: all created/modified files match the validated diff; no import regression (existing files stay functional); if tests, `pytest` exit 0 on the **whole** project. Then apply `@rules/readme.md` — regenerate the README if the change touched a README-documented aspect.
 
 ## When the user asks something adjacent
+
 - **"Just make it work, never mind the architecture"** → push back: the MVC split and the security rules are what keep the app safe and maintainable. Implement within them.
 - **"Add a whole new screen/entity"** → that is a contract extension. Declare the new files/model in the diff, validate, then build.
 - **"Fix this bug while you're here"** → if outside the current request scope, flag it and switch to `/python-fix-issue` rather than bundling an unrelated change.

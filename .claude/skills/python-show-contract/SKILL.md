@@ -1,7 +1,7 @@
 ---
 name: python-show-contract
 description: Show the complete validated architectural contract (Phase 4) — tree with the role of each file and the QSS token table. Reads docs/specs/04-architect.md.
-model: haiku
+model: claude-haiku-5-5
 effort: low
 ---
 

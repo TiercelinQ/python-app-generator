@@ -1,19 +1,22 @@
 ---
 name: python-migrate-design
 description: Convert a Python/PySide6 app generated with design system v1.x to v2.1 — QSS tokens (accent-tinted neutrals, surface ladder, AA-darkened accent, derived semantics), icons (qtawesome → vendored Lucide SVGs), hover model, radius, sliding underline, accessibility behaviors — without changing any behavior. Proposed by /python-load-project when a legacy app is detected; runs only on explicit validation.
-model: sonnet
+model: claude-sonnet-5-5
 effort: medium
 ---
 
 # /python-migrate-design — Convert a v1.x app to design system v2.1
 
 ## Role
+
 Migration engineer — re-skin a delivered app to the v2.1 design system with zero behavior change.
 
 ## Goal
+
 The app renders under the full v2.1 visual language (tokens, surface ladder, icons, states, motion, accessibility behaviors) while every feature, signal, and business rule behaves exactly as before.
 
 ## Deliverable
+
 The converted files on disk (QSS sheets, `config.py` colors, icon usages, new helpers) + refreshed app `README.md` / `CLAUDE.md` / `docs/specs/04-architect.md` token table + passing verification + a conversion summary.
 
 ---
@@ -47,7 +50,7 @@ Present the plan (in the user's language): files touched, the icon mapping table
 
 1. **QSS sheets** — full v2.1 rewrite of both sheets per `@rules/qss.md`: tinted neutrals with the surface ladder (`bg-panel`) + derived semantics (`danger-fill`) + pre-blended `disabled-*` and `overlay` as literal hex, `border-radius: 5px` (3px nested), rules selected by dynamic property (`variant`, `btnSize`, `role`, `tone`, `error`), neutral hover = border strengthening to `border-strong` (transparent 1px borders added so layout never shifts), control edge on `border-strong`, `pressed` = `bg-muted`, focus ring drawn inside the widget (`text` on filled buttons), topbar and menu bar on `bg-subtle`, drawer/dialog on `bg-elevated` with `border-strong`, statusbar `text-subtle` derived value, no pinned `font-family`, selected-tab border-bottom removed (the underline widget replaces it), `/* token : … */` comments updated.
 2. **`config.py`** — derived `PRIMARY_*` (`primary-600` AA-darkened)/`ON_PRIMARY`, `ICON_COLORS` rewritten with the derived values (+ `on-primary`), add `NATIVE_PALETTE`, `ICON_SM/MD/LG`, `ICON_STROKE = 1.75`, `ANIM_DEFAULT_MS = 160`, `ANIM_SLOW_MS = 240`, `ANIMATIONS_ENABLED = True` (read from `animations_enabled()` at startup); `SPLASH_COLORS` re-derived if the splash is on.
-2b. **Theme and accessibility helpers** — add `utils/styles.py` (`apply_theme`, `build_palette`, `load_stylesheet`, `icon_file`), `utils/a11y.py` (`InertScope`), `views/base.py` (`Frame`, `Button` with `Qt.TabFocus`, `IconButton`, `FittedList`, `SelectionBarDelegate`), `views/overlays.py` (`ModalDialog`, `Drawer`, danger-toast `Alert` event), `animations_enabled()` in `utils/helpers.py`; route theme changes through `apply_theme` and call `repolish` after every dynamic-property change (reference implementations: `design-system.md §2, §7, §8, §11, §12`).
+   2b. **Theme and accessibility helpers** — add `utils/styles.py` (`apply_theme`, `build_palette`, `load_stylesheet`, `icon_file`), `utils/a11y.py` (`InertScope`), `views/base.py` (`Frame`, `Button` with `Qt.TabFocus`, `IconButton`, `FittedList`, `SelectionBarDelegate`), `views/overlays.py` (`ModalDialog`, `Drawer`, danger-toast `Alert` event), `animations_enabled()` in `utils/helpers.py`; route theme changes through `apply_theme` and call `repolish` after every dynamic-property change (reference implementations: `design-system.md §2, §7, §8, §11, §12`).
 3. **Icons** — remove `qtawesome` from `requirements.txt`; add `utils/icons.py` (Lucide SVG → themed `QIcon` helper, `design-system.md §10`); vendor the needed SVGs into `resources/icons/` (source: npm `lucide-static` or the official Lucide repo — verify each name at the source); replace every `qta.icon("fa6s.…", color=…)` call with `get_icon("…", color_key, theme, size)` using the mapping below.
 4. **Underline** — only if the retained composition has tabs / horizontal navigation (the underline exists nowhere else, `design-system.md §8`): add `views/sliding_underline.py` (reference implementation in §8) wired to the tab bar on tab change (animated) and on resize/mount (snap). Snaps when `config.ANIMATIONS_ENABLED` is off.
 5. **Docs** — app `README.md`: design system reference → `v2.1` (+ layout `v4.2`), stack line Icons → Lucide, `qtawesome` removed from prerequisites; app `CLAUDE.md`: dated migration note under `## Deviations from the framework` (or a `## Design system migration` block); `docs/specs/04-architect.md`: refresh the tokens → QSS table values, add the new files (`utils/icons.py`, `views/sliding_underline.py`, `resources/icons/`), append a dated migration note (this validated run is the contract amendment).
@@ -55,19 +58,19 @@ Present the plan (in the user's language): files touched, the icon mapping table
 
 ### Icon mapping — Font Awesome 6 (`fa6s.*`) → Lucide SVG name
 
-| FA 6 name | Lucide SVG | FA 6 name | Lucide SVG |
-| --------- | ---------- | --------- | ---------- |
-| `house` | `house` | `magnifying-glass` | `search` |
-| `gear` | `settings` | `plus` | `plus` |
-| `circle-check` | `circle-check` | `trash` / `trash-can` | `trash-2` |
-| `triangle-exclamation` | `triangle-alert` | `pen` / `pencil` | `pencil` |
-| `circle-xmark` | `circle-x` | `floppy-disk` | `save` |
-| `circle-info` | `info` | `xmark` | `x` |
-| `sun` / `moon` | `sun` / `moon` | `bars` | `menu` |
-| `chevron-right` / `chevron-down` | `chevron-right` / `chevron-down` | `user` | `user` |
-| `arrows-rotate` / `rotate` | `refresh-cw` | `download` / `upload` | `download` / `upload` |
-| `check` | `check` | `spinner` | `loader-circle` |
-| `arrow-right-from-bracket` | `log-out` | — | — |
+| FA 6 name                        | Lucide SVG                       | FA 6 name             | Lucide SVG            |
+| -------------------------------- | -------------------------------- | --------------------- | --------------------- |
+| `house`                          | `house`                          | `magnifying-glass`    | `search`              |
+| `gear`                           | `settings`                       | `plus`                | `plus`                |
+| `circle-check`                   | `circle-check`                   | `trash` / `trash-can` | `trash-2`             |
+| `triangle-exclamation`           | `triangle-alert`                 | `pen` / `pencil`      | `pencil`              |
+| `circle-xmark`                   | `circle-x`                       | `floppy-disk`         | `save`                |
+| `circle-info`                    | `info`                           | `xmark`               | `x`                   |
+| `sun` / `moon`                   | `sun` / `moon`                   | `bars`                | `menu`                |
+| `chevron-right` / `chevron-down` | `chevron-right` / `chevron-down` | `user`                | `user`                |
+| `arrows-rotate` / `rotate`       | `refresh-cw`                     | `download` / `upload` | `download` / `upload` |
+| `check`                          | `check`                          | `spinner`             | `loader-circle`       |
+| `arrow-right-from-bracket`       | `log-out`                        | —                     | —                     |
 
 Any icon not in this table: pick the closest Lucide equivalent, verify the SVG exists at the vendoring source before copying, and list the chosen mapping in the conversion summary. Never invent a name.
 

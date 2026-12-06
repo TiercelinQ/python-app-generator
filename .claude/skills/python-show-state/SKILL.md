@@ -1,7 +1,7 @@
 ---
 name: python-show-state
 description: Show the current state of the in-progress project (phase, batch, locked decisions, open points).
-model: haiku
+model: claude-haiku-5-5
 effort: low
 ---
 

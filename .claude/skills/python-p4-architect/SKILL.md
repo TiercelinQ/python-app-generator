@@ -1,19 +1,22 @@
 ---
 name: python-p4-architect
 description: Phase 4 of the Python app generation cycle — complete architectural contract (tree, role of each file, tokens → QSS table, source→test mapping), written to the contract spec and locked after validation.
-model: opus
+model: claude-opus-5-5
 effort: high
 ---
 
 # /python-p4-architect — Architectural contract
 
 ## Role
+
 Software architect — design the locked structure the whole build will follow.
 
 ## Goal
+
 Produce a complete, unambiguous architectural contract that freezes the file tree, QSS mapping, and (if tests) the source→test mapping.
 
 ## Deliverable
+
 `docs/specs/04-architect.md` (written in the user's language) — the locked source of truth + on-screen contract.
 
 ---
@@ -32,18 +35,18 @@ Present (in the user's language, as plain Markdown — never inside a code block
 
 2. **Tokens → planned QSS rules table** (`styles_light.qss` + `styles_dark.qss` selectors and the tokens they consume):
 
-| design-system.md token | Light value | Dark value | Target QSS rule |
-| ---------------------- | ----------- | ---------- | --------------- |
-| `bg`                   | `<light>`   | `<dark>`   | QMainWindow, #main_content |
-| `bg-subtle`            | `<light>`   | `<dark>`   | #topbar (chrome, surface ladder N1) |
+| design-system.md token | Light value | Dark value | Target QSS rule                                                                        |
+| ---------------------- | ----------- | ---------- | -------------------------------------------------------------------------------------- |
+| `bg`                   | `<light>`   | `<dark>`   | QMainWindow, #main_content                                                             |
+| `bg-subtle`            | `<light>`   | `<dark>`   | #topbar (chrome, surface ladder N1)                                                    |
 | `primary-600`          | `<light>`   | `<dark>`   | QPushButton[variant="primary"]; QTabBar::tab:selected color + SlidingUnderline (light) |
-| …                      | …           | …          | …               |
+| …                      | …           | …          | …                                                                                      |
 
-   `<light>` / `<dark>` are placeholders, not values: fill them from the derived palette recorded in `01-scoping.md`.
+`<light>` / `<dark>` are placeholders, not values: fill them from the derived palette recorded in `01-scoping.md`.
 
-   The example rows use the **default composition** (topbar + tabs). The `objectName` anchors and QSS targets always follow **the retained composition from `docs/specs/03-surfaces.md`** — another pattern (`layout.md` §12) replaces them with its own widgets and anchors (`#sidebar`, `#menu_bar`, `#master_list`/`#detail_pane`).
+The example rows use the **default composition** (topbar + tabs). The `objectName` anchors and QSS targets always follow **the retained composition from `docs/specs/03-surfaces.md`** — another pattern (`layout.md` §12) replaces them with its own widgets and anchors (`#sidebar`, `#menu_bar`, `#master_list`/`#detail_pane`).
 
-   **If the splash screen is on (Phase 3)**: add `views/splash_screen.py` to the tree, note the `SPLASH_MIN_DURATION_MS` + `SPLASH_COLORS` constants in `config.py`, and the `main.py` orchestration (`create_splash` before `MainWindow`, `splash.finish(window)` after the min duration). The icon source (Phase 1 icon reused, path provided in Phase 3, or text-only) is part of the contract. See @rules/splash.md.
+**If the splash screen is on (Phase 3)**: add `views/splash_screen.py` to the tree, note the `SPLASH_MIN_DURATION_MS` + `SPLASH_COLORS` constants in `config.py`, and the `main.py` orchestration (`create_splash` before `MainWindow`, `splash.finish(window)` after the min duration). The icon source (Phase 1 icon reused, path provided in Phase 3, or text-only) is part of the contract. See @rules/splash.md.
 
 3. **Source → test mapping** (only if tests enabled in Phase 1): each source module → its `test_*.py` file (incl. `models/sf_cli.py` / `controllers/org_manager_controller.py` if the Salesforce integration is on). See `@rules/tests.md`.
 
