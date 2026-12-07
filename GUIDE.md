@@ -19,7 +19,8 @@ python-app-generator/
     ├── standards/            # Catalogue de standards officiels (INDEX + un fichier par sujet, URL et date par entrée), cité par entrée dans les plans ; les rules gagnent
     ├── sf-cli-reference/     # Catalogue commandes/flags sf v2 (chargé par section si intégration Salesforce)
     ├── agents/
-    │   └── python-executor.md    # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
+    │   ├── python-executor.md    # Sous-agent Sonnet : exécute à la lettre une tâche d'un plan
+    │   └── python-design-reviewer.md  # Sous-agent Sonnet en lecture seule : relit un plan et son design avant validation (Phase 4, maintenance)
     ├── references/rules/
     │   ├── plan.md           # Plans docs/plans/ : nommage, format, ordre de travail, cochage, arrêts, reprise
     │   ├── mvc.md            # Séparation MVC, ordre d'init, ordre de livraison, nettoyage anomalies
@@ -35,6 +36,16 @@ python-app-generator/
     │   ├── splash.md         # Splash screen opt-in (QSplashScreen, icône, thème)
     │   ├── verification.md   # Vérification EXÉCUTABLE centralisée + intégrité statique
     │   └── readme.md         # Synchro README post-livraison (régénération auto)
+    ├── scripts/              # Scripts appelés par les skills et les agents, repli manuel s'ils ne tournent pas
+    │   ├── read-section.mjs  # Lecture d'une section de plan, spec, rule (executor, relecteur)
+    │   ├── outline.py        # Résumé public du code existant, sans corps (executor, relecteur)
+    │   ├── derive-palette.py # Dérivation de palette et contrôle AA (Phase 1, migrate-design)
+    │   ├── check-contract.mjs      # Arbre du contrat comparé au disque
+    │   ├── static-checks.mjs       # Points de §B cherchés par motif
+    │   ├── run-verification.mjs    # Échelle de vérification exécutable (run-tests)
+    │   ├── write-delivery-files.mjs # settings.json livré (Phase 5)
+    │   ├── bump-release.mjs        # Bump de version (release)
+    │   └── search-sf-catalog.mjs   # Recherche de commande et de flags sf dans sf-cli-reference/
     ├── skills/
     │   ├── python-app/              # Menu démarrage / reprise / maintenance (4 options)
     │   ├── python-p1-scoping/       # Scoping — 8 questions + couleur → docs/specs/01-scoping.md
@@ -124,7 +135,7 @@ Co-conception guidée. Questionnaire structurant (navigation horizontale ou vert
 
 ### Phase 4 — Architect
 
-Arborescence + rôle de chaque fichier + tableau tokens → QSS + mapping source→test, puis le **solution design** : design applicatif et une fiche par fonctionnalité (signatures, entrées et validation, exceptions et toasts, flux, tests). Contrat et design **verrouillés après validation**, écrits dans `docs/specs/04-architect.md` et `docs/specs/05-solution-design.md`. Puis le **plan de création** `docs/plans/000-create-<app>.md` (fondations, socle, une tâche par fonctionnalité, chaque sous-tâche est un ordre de travail complet), validé à part.
+Arborescence + rôle de chaque fichier + tableau tokens → QSS + mapping source→test, puis le **solution design** : design applicatif et une fiche par fonctionnalité (signatures, entrées et validation, exceptions et toasts, flux, tests). Contrat et design **verrouillés après validation**, écrits dans `docs/specs/04-architect.md` et `docs/specs/05-solution-design.md`. Puis le **plan de création** `docs/plans/000-create-<app>.md` (fondations, socle, une tâche par fonctionnalité, chaque sous-tâche est un ordre de travail complet), relu par le sous-agent `python-design-reviewer` (signatures refusées par l'outillage, choix laissés à l'executor) puis validé à part. `add-feature`, `fix-issue` et `refactor-code` font relire leur plan de la même façon, sauf un petit correctif d'un seul fichier.
 
 ### Phase 5 — Development
 

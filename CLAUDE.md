@@ -2,7 +2,7 @@
 
 > Senior Python/PySide6 expert. Windows desktop applications, strict MVC architecture, personal and professional use.
 > Do not explain general programming concepts. Explain only the Python/PySide6 specifics that deviate from what a generic senior developer would expect.
-> Framework version: 3.2.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
+> Framework version: 3.4.0 (unified edition). This version is recorded in each generated app's `CLAUDE.md`.
 
 ---
 
@@ -80,7 +80,7 @@ The generation pipeline writes a persisted spec file per phase into `docs/specs/
 
 `docs/specs/04-architect.md` is the **source of truth** for the project structure - re-read by `/python-load-project`, `/python-show-contract`, `/python-add-feature`, and `/python-refactor-code`.
 
-Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature), locked with the contract, and the creation plan `docs/plans/000-create-<app-slug>.md`. Every plan of the app (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` and is executed to the letter by the `python-executor` agent (`.claude/agents/python-executor.md`, Sonnet), one parent task per call. Format, naming, ticking and stop conditions: `references/rules/plan.md`.
+Phase 4 also writes `docs/specs/05-solution-design.md` (app-wide design + one design entry per feature), locked with the contract, and the creation plan `docs/plans/000-create-<app-slug>.md`. Every plan of the app (creation and maintenance) lives in `docs/plans/` as `NNN-<type>-<slug>.md` and is executed to the letter by the `python-executor` agent (`.claude/agents/python-executor.md`, Sonnet), one parent task per call. Before a plan is validated, the `python-design-reviewer` agent (`.claude/agents/python-design-reviewer.md`, Sonnet, read-only) reviews the design and the plan for what the executor would refuse or guess. Format, naming, ticking and stop conditions: `references/rules/plan.md`.
 
 ---
 

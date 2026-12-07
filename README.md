@@ -183,7 +183,16 @@ All generated apps share the same visual system, defined in `.claude/design-syst
   - `tests.md` · `logging.md` · `i18n.md` · `db.md` · `sf-cli.md` (opt-in) · `splash.md` (opt-in) · `versioning.md`
   - `verification.md` - single source of truth for executable + static checks
   - `readme.md` - README synchronization rule
-- `.claude/agents/python-executor.md` - Sonnet sub-agent that executes one plan task to the letter
+- `.claude/agents/` - Sonnet sub-agents:
+  - `python-executor.md` - executes one plan task to the letter
+  - `python-design-reviewer.md` - read-only review of a draft plan and its design before validation (Phase 4 and maintenance)
+- `.claude/scripts/` - scripts the skills and agents call (Node, Python for the palette and the outline), with a manual fallback when they cannot run:
+  - `read-section.mjs` · `outline.py` - targeted reads of plans, specs, rules and existing code (executor, reviewer)
+  - `derive-palette.py` - palette derivation and WCAG AA check (Phase 1, migrate-design)
+  - `check-contract.mjs` · `static-checks.mjs` · `run-verification.mjs` - contract, static and executable checks
+  - `write-delivery-files.mjs` - delivered `.claude/settings.json` (Phase 5)
+  - `bump-release.mjs` - version bump (release)
+  - `search-sf-catalog.mjs` - `sf` command and flag lookup in `sf-cli-reference/`
 - `.claude/standards/` - official standards catalog (INDEX + one file per topic, source URL and check date per entry), cited by entry in the plans; the rules win
 - `.claude/sf-cli-reference/` - `sf` v2 command/flag catalog (loaded by section when the Salesforce integration is on)
 

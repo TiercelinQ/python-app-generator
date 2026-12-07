@@ -55,9 +55,14 @@ Each sub-task is a self-sufficient work order. The executor reads it, the design
 
 - **Files**: exact paths, each present in the contract tree (`04-architect.md` § 1). A file absent from the contract is a contract deviation, decided by the architect before the plan is validated, never by the executor.
 - **Implement**: what to write, precise enough to leave no choice: public signatures, signals and slots, input shapes and their validation, error cases and the toast each one raises, copied or referenced from `05-solution-design.md` (§ 1 for app-wide design, § 2 `F<n>` for a feature). Forbidden wording: "as needed", "etc.", "handle errors" without naming them, "choose a suitable...".
-- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@references/rules/errors.md` § Controller pattern, `@references/rules/security.md` § 1. Input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. A UI change also cites the `design-system.md` and `layout.md` sections it follows (e.g. `layout.md` § 8 Data table for a view with a data table). The executor loads only these sections and entries, plus the always-on reminders of section 5.
+- **Apply**: the rule sections that govern this change, cited by file and heading (e.g. `@references/rules/errors.md` § Controller pattern, `@references/rules/security.md` § 1. Input validation). When an official standard governs the change, `Apply` also cites its entry, `standards/<file>.md` § `<ID>` (catalog: `standards/INDEX.md`); the rule wins over the entry. A UI change also cites the `design-system.md` and `layout.md` sections it follows (e.g. `layout.md` § 8 Data table for a view with a data table). The executor loads only these sections and entries, by heading with `scripts/read-section.mjs`, plus the always-on reminders of section 5.
 - **Done when**: the `verification.md` §B items to read through for this sub-task, plus any specific check (e.g. "every signal of the view connected to a controller slot").
 - Size: one coherent change, usually 1 to 3 files. A sub-task never spans two features.
+- **Signature check**: the executor may not change a signature, so one the tooling refuses stops the task. Before the plan is validated, every signature in `05-solution-design.md` and in the `Implement` lines passes these checks:
+  - no name refused by the ruff selection of `pyproject.toml` (E741: `l`, `O` or `I` as a variable, parameter or attribute name; the `N` naming rules);
+  - no `NamedTuple` field named `index` or `count`: it shadows the `tuple` method and mypy strict refuses it;
+  - every class the plan creates has its constructor written out (parameters and types), the application core of T2 included: the executor never defines one;
+  - every public signature fully annotated (mypy strict).
 
 ## 5. Creation plan (`000-create-<app-slug>.md`)
 

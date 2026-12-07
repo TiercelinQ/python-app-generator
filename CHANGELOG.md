@@ -4,6 +4,24 @@ All notable changes to this generator are documented in this file.
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 (This is the changelog of the **generator** itself, distinct from the `docs/release/CHANGELOG.md` of each generated app.)
 
+## [3.4.0] - 2026-12-07
+### Added
+- `python-add-feature`, `python-fix-issue` and `python-refactor-code` call the `python-design-reviewer` agent once, after writing the plan and before its validation (the reduced skeleton of a small fix is not reviewed). A correction that changes the contract or the design goes back to the diff validation or the deviation protocol.
+- `README.md` and `GUIDE.md` list `.claude/agents/` (executor and reviewer) and every script of `.claude/scripts/`.
+
+### Changed
+- `python-design-reviewer`: reviews creation and maintenance plans. For a maintenance plan it reads `04-architect.md` § 1, the § 1 and `F<n>` entry of `05-solution-design.md` cited by the plan, and the outline (`outline.py`) of the existing code the plan calls, to check that it exists with the expected signature.
+
+## [3.3.0] - 2026-12-07
+### Added
+- `.claude/agents/python-design-reviewer.md`: read-only Sonnet agent that `python-p4-architect` calls once, after writing the creation plan and before validation 2/2. It reviews `05-solution-design.md` and the plan for signatures the tooling would refuse and for anything the executor would have to guess; a correction that changes `04` or `05` goes back to validation 1/2.
+- `references/rules/plan.md` § 4: "Signature check" bullet (no name refused by the ruff selection, such as E741 `l`/`O`/`I`; no `NamedTuple` field named `index` or `count`; every constructor written out, application core of T2 included; every public signature annotated). Cited by `python-p4-architect` for the signatures of the solution design.
+- `.claude/scripts/read-section.mjs`: prints only the requested Markdown sections of a file (plan task, design entry, rule section, standards entry), several per call, and ignores `#` lines inside code blocks. Byte-identical to the electron copy.
+- `.claude/scripts/outline.py`: prints the public outline of Python modules (classes, Qt signals, signatures, constants, first docstring line), without bodies.
+
+### Changed
+- `python-executor`: reads the plan task, the design entries and the cited sections through `read-section.mjs`, and code it uses without modifying it through `outline.py`, instead of whole files (fallback: `Read` when a script cannot run). A file to modify is opened with the `Read` tool before any `Edit`. Measured on the transcripts of one generated app (whole-file reads, 9 failed `Edit` calls); the gain on a new generation is not measured yet.
+
 ## [3.2.0] - 2026-12-06
 ### Added
 - `make_sortable` in `views/base.py` (`references/rules/mvc.md`): the single sort implementation of every data table (`layout.md` §8), proxy sorting on `UserRole`, unsorted at start, actions column excluded. `python-p4-architect` records the sort type of each column and cites `layout.md` §8 in `Apply`; `verification.md` §B.6 checks it.
