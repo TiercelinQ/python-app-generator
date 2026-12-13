@@ -2,7 +2,7 @@
 name: python-p2-featuring
 description: Phase 2 of the Python app generation cycle - application name, feature elicitation, MoSCoW prioritization, v1.0 scope, blocking validation before Phase 3, written to the analysis spec.
 model: claude-opus-5-5
-effort: medium
+effort: high
 ---
 
 # /python-p2-featuring — Requirements analysis
